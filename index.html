@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rauchfrei">
+<title>Reduce-to-Quit Tracker</title>
+<meta name="application-name" content="Rauchfrei">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klinisch, ermutigend – wenig Farbe, viel Luft.
+   IDEA: ein Medizin-Messgerät für die Hosentasche: eine große Anzeige, darunter vier Tasten.
+   PICTURE: Nikotin-Ring (heute vs. 31,25 mg) mit „seit letzter Zigarette“-Uhr.
+   COLOUR+TYPE: #000 / #0d0d10 / #1c1c22 / #f2f2f5, Blutrot #8f111b/#b51623 als einzige Akzentfarbe; Inter Tight für Zahlen, Inter für Text.
+   LAYOUT: eine Spalte bis 520px, Daumenzone unten, fixe Tab-Leiste mit Safe-Area. */
+:root{
+  --bg:#000000;--card:#0d0d10;--card2:#131318;--line:#1c1c22;--ink:#f2f2f5;--mute:#9a9aa8;--dim:#5d5d6a;
+  --red:#8f111b;--red2:#b51623;--redglow:rgba(181,22,35,.35);--ok:#6fd49b;
+  --num:"Inter Tight","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;padding-bottom:calc(92px + var(--safe-b));overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--red2);outline-offset:3px}
+a{color:var(--ink)}
+.app{max-width:520px;margin:0 auto;padding:calc(14px + var(--safe-t)) 16px 24px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:6px 2px 16px}
+h1{margin:0;font:700 28px/1.05 var(--num);letter-spacing:-.01em}
+.date{color:var(--mute);font-size:14px;margin-top:4px}
+.pill{font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.pill.ok::before{background:var(--ok)}.pill.err{color:#ff9aa2;border-color:var(--red)}.pill.err::before{background:var(--red2)}
+.view{display:none;animation:fade .25s ease}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+h2{margin:0 0 12px;font:600 15px/1.3 "Inter",sans-serif;color:var(--mute)}
+h3{margin:0 0 6px;font:600 17px/1.3 "Inter",sans-serif}
+p{margin:0 0 10px;color:#c9c9d3}
+.small{font-size:13px;color:var(--mute)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{stroke:var(--line)}.ring .bar{stroke:var(--red2);transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px var(--redglow))}
+.ring .base{stroke:var(--dim);stroke-dasharray:1 5}
+.ring-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-in b{font:700 34px/1 var(--num)}
+.ring-in span{font-size:13px;color:var(--mute);margin-top:4px}
+.stat{padding:8px 0;border-bottom:1px solid var(--line)}.stat:last-child{border:0}
+.stat .k{font-size:13px;color:var(--mute)}.stat .v{font:600 clamp(17px,5vw,20px)/1.25 var(--num)}.stat .v.num{white-space:normal}
+.down{color:var(--ok)}
+.zoomable{cursor:pointer}
+.zbtn{width:100%;margin-top:10px;min-height:48px}
+.zoom{position:fixed;inset:0;z-index:10;background:#000;display:none;flex-direction:column;padding:calc(14px + var(--safe-t)) 16px calc(14px + var(--safe-b));overflow-y:auto}
+.zoom.on{display:flex}
+.ztop{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:640px;width:100%;margin:0 auto 10px}
+.ztop h2{margin:0;color:var(--ink);font:700 22px/1.2 var(--num)}
+.ztop button{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:16px}
+.zin{max-width:640px;width:100%;margin:0 auto}
+#zRange{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#zRange button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600}
+#zRange button.on{border-color:var(--red2);background:#1a0a0d}
+.zchart{display:grid;gap:6px;align-items:end;height:46vh;min-height:260px;position:relative}
+.zchart .col{border:0;background:none;padding:0;height:100%;border-radius:8px}
+.zchart .col.pick{background:#16161b;outline:1px solid var(--red2)}
+.zchart .col b{font-size:15px}.zchart .col span{font-size:13px}
+.zchart .col .stk{max-width:44px}
+.zchart .base span{font-size:13px}
+.zinfo{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.zinfo h3{font:700 19px/1.2 var(--num);margin:0 0 10px}
+.zrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.zrow b{font-size:20px}.zrow i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.zsub{font-size:14px;color:var(--mute);margin:-4px 0 6px 20px}
+
+.goals{display:grid;gap:12px}
+.gl .row{font-size:15px}.gl .row b{font:700 20px/1.2 var(--num)}.gl .row span{color:var(--mute);font-size:14px}
+.gl .meter{position:relative;height:12px;margin:6px 0 0}.gl .meter i.ok{background:var(--ok)}.gl .meter i.over{background:#ff6b78}
+.gl .meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.7}
+.gl small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.warn{border:1px solid var(--warn);background:#1d1408;color:#f6d59a;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.45}.warn b{color:#ffcf7a}
+.mix{position:relative}.mix u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+
+.mot{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin-bottom:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.mot svg{width:22px;height:22px;flex:none;margin-top:2px;stroke:var(--red2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mot p{margin:0;font-size:17px;line-height:1.45;color:var(--ink);font-weight:500}
+.gifts h2{color:var(--ink);font:700 20px/1.2 var(--num);margin-bottom:12px}
+.bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bd{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.bd .ic{width:44px;height:44px;border-radius:50%;display:grid;place-content:center;background:#17171c;border:1px solid var(--line)}
+.bd .ic svg{width:22px;height:22px;stroke:var(--dim);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bd b{display:block;font-size:14px;line-height:1.25}.bd span{display:block;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}
+.bd.got{border-color:var(--red2);background:#1a0a0d}.bd.got .ic{background:var(--red);border-color:var(--red2)}.bd.got .ic svg{stroke:#fff}
+.bd.live{border-color:#2e8b57}.bd.live .ic{border-color:#2e8b57}.bd.live .ic svg{stroke:var(--ok)}
+@media(max-width:440px){.bg{grid-template-columns:1fr}.bd{padding:8px 10px}}
+.next{margin-top:12px;font-size:14px;color:var(--mute)}.next b{color:var(--ink)}
+.gift{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.gift.on{display:flex}
+.gift .big{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c21a27,var(--red) 60%,#5c0a12);border:2px solid var(--red2);display:grid;place-content:center;box-shadow:0 0 60px 10px var(--redglow);animation:giftin .7s cubic-bezier(.2,1.4,.4,1)}
+.gift .big svg{width:60px;height:60px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gift h3{font:700 30px/1.1 var(--num);margin:0}.gift p{font-size:17px;color:#d6d6de;margin:0;max-width:340px}
+.gift ul{list-style:none;padding:0;margin:0;font-size:15px;color:var(--ink)}.gift li{margin:4px 0}
+@keyframes giftin{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+
+.nrt h2{color:var(--ink);font:700 20px/1.2 var(--num);margin-bottom:10px}
+.mix{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--line);margin:6px 0}
+.mix i{display:block;height:100%}.mix .c{background:#4a4a55}.mix .n{background:var(--red2)}
+.mixl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;color:var(--mute)}
+.mixl b{color:var(--ink);font-family:var(--num)}
+.amp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.amp div{border-radius:10px;padding:8px 6px;text-align:center;font-size:13px;font-weight:600;border:1px solid var(--line);color:var(--dim);background:var(--card2)}
+.amp div.on.lo{border-color:var(--mute);color:var(--ink);background:#17171c}
+.amp div.on.ok{border-color:#2e8b57;color:var(--ok);background:#0f1a14}
+.amp div.on.hi{border-color:var(--red2);color:#ff9aa2;background:#1a0a0d}
+.nrttip{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 12px}
+.tl{position:relative;height:46px;margin:6px 0 2px;border-bottom:1px solid var(--line)}
+.tl i{position:absolute;bottom:0;width:3px;border-radius:2px;transform:translateX(-1px)}
+.tl i.c{height:16px;background:#8a8a96}.tl i.g{height:30px;background:var(--red2)}.tl i.s{height:22px;background:#e0606b}
+.tl .now{position:absolute;bottom:-4px;top:0;width:2px;background:var(--ok)}
+.tlx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.tll{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.tll i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.mixchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;position:relative}
+.mixchart .col i.n{background:var(--red2);border-radius:0;min-height:0}.mixchart .col i.c{background:#4a4a55;border-radius:6px 6px 0 0;min-height:0}
+.mixchart .col .stk{width:100%;max-width:30px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px 6px 3px 3px;overflow:hidden}
+
+.sosbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:68px;margin-bottom:12px;border-radius:18px;border:2px solid var(--red2);background:var(--red);font:700 19px/1.2 var(--num);box-shadow:0 10px 28px -10px var(--redglow)}
+.sosbtn small{display:block;font:500 13px/1.3 "Inter",sans-serif;opacity:.85}
+.sosbtn:active{transform:scale(.98);background:var(--red2)}
+.sos{position:fixed;inset:0;z-index:10;background:#000;display:none;flex-direction:column;padding:calc(16px + var(--safe-t)) 20px calc(16px + var(--safe-b))}
+.sos.on{display:flex}
+.sos-top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:520px;width:100%;margin:0 auto}
+.sos-top button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:15px}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--red2)}
+.sos-body{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:520px;width:100%;margin:0 auto;gap:16px;overflow-y:auto;padding:12px 0}
+.sos-n{width:64px;height:64px;border-radius:50%;background:var(--red);border:2px solid var(--red2);display:grid;place-content:center;font:700 30px/1 var(--num)}
+.sos-body h3{font:700 clamp(26px,7.5vw,34px)/1.1 var(--num);margin:0}
+.sos-body p{font-size:18px;line-height:1.5;color:#d6d6de;margin:0}
+.sos-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sos-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px;max-width:520px;width:100%;margin:0 auto}
+.sos-nav button{min-height:60px;border-radius:16px;font:700 18px/1 var(--num);border:1px solid var(--line);background:var(--card2)}
+.sos-nav .go{background:var(--red);border-color:var(--red2)}
+.mini-breath{width:150px;height:150px;margin:4px auto;border-radius:50%;border:2px solid var(--red2);background:radial-gradient(circle,#5c0a12,#000 70%);display:grid;place-content:center;text-align:center;transform:scale(.75);transition:transform 4s ease-in-out}
+.mini-breath.in{transform:scale(1)}.mini-breath.out{transform:scale(.75);transition-duration:6s}
+.mini-breath b{font:700 38px/1 var(--num)}.mini-breath span{color:var(--mute);font-size:14px}
+.won{font:700 64px/1 var(--num);color:var(--ok)}
+
+.call{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;margin-top:10px;border-radius:16px;background:#0f1a14;border:1px solid #2e8b57;text-decoration:none;color:var(--ink)}
+.call svg{width:28px;height:28px;flex:none;stroke:var(--ok);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.call b{display:block;font-size:17px}.call em{font-style:normal;color:var(--mute);font-size:14px}
+.copy{width:100%;margin-top:8px;min-height:44px;font-size:14px;color:var(--mute)}
+.fig{position:relative;height:250px;margin:4px -4px 0}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--red2);vertical-align:middle;margin-right:6px}
+.legend i.dot{width:9px;height:9px;border-radius:50%;background:var(--ink)}.legend i.now{width:2px;height:12px;background:var(--ok)}
+.note{border-color:#2a2a33;background:var(--card2)}
+
+.over{color:#ff9aa2}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tot .k{font-size:13px;color:var(--mute)}.tot .v{font:700 22px/1.2 var(--num)}
+
+/* Zähler */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.ctr{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.tap{width:min(118px,100%);aspect-ratio:1;border-radius:50%;border:2px solid var(--red2);background:radial-gradient(circle at 35% 30%,#a9141f 0%,var(--red) 55%,#5c0a12 100%);box-shadow:0 10px 28px -8px var(--redglow),inset 0 1px 0 rgba(255,255,255,.14);display:grid;place-content:center;transition:transform .12s ease,box-shadow .2s}
+.tap:active{transform:scale(.94);background:var(--red2)}
+.tap b{font:700 44px/1 var(--num)}
+.tap em{font:600 14px/1 var(--num);font-style:normal;margin-top:6px;opacity:.92;white-space:nowrap}
+.tap.locked em{display:none}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;background:var(--card);border:1px solid var(--red);border-radius:16px;padding:10px 14px;margin-bottom:12px;position:sticky;top:calc(8px + var(--safe-t));z-index:4;box-shadow:0 8px 24px 8px #000}
+.sum .day{display:block;font:700 16px/1.2 var(--num);color:var(--ink);text-align:left;margin:0 0 2px;white-space:nowrap}
+.sum .day.past{color:#ff9aa2}
+.sum b{font:700 clamp(20px,6vw,24px)/1.1 var(--num);white-space:nowrap}.sum span{font-size:14px;color:var(--mute);white-space:nowrap}.sum div{text-align:right;margin-left:auto}.sum div span{display:block;font-size:13px;margin-top:2px}
+.tap.patch b{font-size:22px}
+.tap.locked{background:#17171c;border-color:var(--line);box-shadow:none;color:var(--dim);cursor:not-allowed}
+.tap.pop{animation:pop .3s ease}
+@keyframes pop{50%{transform:scale(1.07)}}
+.lbl{text-align:center}.lbl strong{display:block;font-size:15px}.lbl span{font-size:13px;color:var(--mute)}
+.minus{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:15px;color:var(--mute)}
+.minus:disabled{opacity:.35}
+
+/* Leisten & Buttons */
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;border-radius:inherit;background:var(--red2);transition:width .5s}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.big{font:700 40px/1.05 var(--num)}
+.btn{min-height:48px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:15px}
+.btn.red{background:var(--red);border-color:var(--red2)}
+.btn:active{transform:scale(.98)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.crave{border-color:var(--red);background:linear-gradient(180deg,#160609 0%,var(--card) 60%)}
+.crave h2{color:var(--ink);font:700 22px/1.2 var(--num);margin-bottom:4px}
+.aaa{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
+.aaa li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.aaa .A{width:52px;height:52px;border-radius:50%;background:var(--red);border:2px solid var(--red2);display:grid;place-content:center;font:700 26px/1 var(--num)}
+.aaa b{display:block;font:700 19px/1.2 var(--num);margin:2px 0 4px}
+.aaa span{font-size:15px;color:#d6d6de;line-height:1.45}
+
+/* Verlauf */
+.chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;position:relative;padding-top:0}
+.chart .base{position:absolute;left:0;right:0;border-top:1px dashed var(--dim)}
+.chart .base span{position:absolute;right:0;top:-18px;font-size:12px;color:var(--mute)}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.col i{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:var(--red);min-height:3px}
+.col.today i{background:var(--red2)}
+.col b{font:600 13px/16px var(--num);height:16px}.col span{font-size:12px;line-height:16px;height:16px;color:var(--mute)}
+.daybar{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-bottom:12px}
+.daybar button{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:22px}
+.daybar button:disabled{opacity:.3}
+.daybar div{text-align:center;font-weight:600}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 52px 56px 52px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ed:last-child{border:0}
+.ed button{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:22px}
+.ed button.p{background:var(--red);border-color:var(--red2)}
+.ed button:disabled{opacity:.3}
+.ed .val{text-align:center;font:700 22px var(--num)}
+.list button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 12px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);background:var(--card2);text-align:left}
+.list button.sel{border-color:var(--red2)}
+.list .num{color:var(--mute);font-size:14px}
+.diag{font-size:14px;display:grid;gap:6px;margin-bottom:12px}
+.diag div{display:flex;justify-content:space-between;gap:10px}
+.diag .y{color:var(--ok)}.diag .n{color:#ff9aa2}
+
+/* Plan */
+.stage{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.stage:last-child{border:0}
+.stage .dot{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-content:center;font:700 17px var(--num);color:var(--mute)}
+.stage.now .dot{background:var(--red);border-color:var(--red2);color:var(--ink)}
+.stage.done .dot{color:var(--ok)}
+.link{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.link:last-child{border:0}.link span{color:var(--mute);font-size:14px}
+.phone{font:700 30px/1.1 var(--num);letter-spacing:.02em;text-decoration:none;display:block;margin:6px 0}
+
+/* Tab-Leiste */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(0,0,0,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-b))}
+nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav button{border:0;background:none;min-height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:12px;font-weight:600}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink)}
+nav button.on svg{stroke:var(--red2)}
+
+/* Overlay & Toast */
+.ov{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px}
+.ov.on{display:flex}
+.breath{width:220px;height:220px;border-radius:50%;border:2px solid var(--red2);background:radial-gradient(circle,#5c0a12,#000 70%);display:grid;place-content:center;text-align:center;transform:scale(.7);transition:transform 4s ease-in-out}
+.breath.in{transform:scale(1)}.breath.out{transform:scale(.7);transition-duration:6s}
+.breath b{font:700 52px/1 var(--num)}.breath span{color:var(--mute);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:8;background:#18181e;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;transition:.25s;max-width:calc(100% - 32px);font-size:15px}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--red);font-weight:600;flex:none;white-space:nowrap}.toast span{flex:1 1 auto}
+@media(max-width:380px){.hero{grid-template-columns:1fr;justify-items:center}.hero .stats{width:100%}.tap b{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>Rauchfrei</h1><div class="date" id="today"></div></div>
+    <div class="pill" id="pill">Speicher …</div>
+  </header>
+
+  <!-- START -->
+  <section class="view" id="v-start">
+    <div class="daybar"><button id="sPrev" aria-label="Vorheriger Tag">‹</button><div><span id="sLabel"></span><div class="small" id="sSub"></div></div><button id="sNext" aria-label="Nächster Tag">›</button></div>
+    <div class="mot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg><p id="motTxt"></p></div>
+    <button class="sosbtn" id="sosBtn"><span>Craving-Hilfe<small id="sosSub">Akutes Verlangen? Schritt für Schritt hindurch</small></span></button>
+    <div class="sum"><button id="sumDay" style="all:unset;cursor:pointer;text-align:left"><span class="day" id="sumDate"></span><span>Nikotin gesamt</span></button><div><b class="num" id="sumMg">0</b> <span class="num">von 31,25 mg</span></div></div>
+    <div class="grid" id="counters"></div>
+    <div class="card">
+      <h2>Deine Ziele heute</h2>
+      <div class="goals" id="goals"></div>
+      <p class="small" style="margin:10px 0 0">Orientierung, keine ärztliche Dosierung. Bei Fragen: Ärztin/Arzt oder Rauchfrei Telefon.</p>
+    </div>
+    <div class="card gifts">
+      <h2>Deine Geschenke heute</h2>
+      <div class="bg" id="todayBadges"></div>
+      <p class="next" id="nextGift"></p>
+    </div>
+    <div class="card nrt">
+      <h2>Nikotinersatz statt Zigarette</h2>
+      <div class="mix" id="mixBar"></div>
+      <div class="mixl"><span><b id="mixN">0</b> mg aus Ersatz</span><span><b id="mixC">0</b> mg aus Zigaretten</span><span><b id="mixP">0 %</b> Ersatz-Anteil</span></div>
+      <div class="amp" id="amp"><div class="lo">nach Bedarf</div><div class="ok">üblich 8–10</div><div class="hi">über Höchstmenge</div></div>
+      <div class="warn" id="nrtWarn" hidden></div>
+      <p class="nrttip" id="nrtTip"></p>
+      <div class="btns"><button class="btn red" data-quick="gum4mg">Kaugummi +1</button><button class="btn red" data-quick="spray">Mundspray +1</button></div>
+      <h2 style="margin:16px 0 0;font:600 15px/1.3 Inter,sans-serif;color:var(--mute)">Dein Tag als Zeitleiste</h2>
+      <div class="tl" id="tl"></div>
+      <div class="tlx"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="tll"><span><i style="background:var(--red2)"></i>Kaugummi</span><span><i style="background:#e0606b"></i>Mundspray</span><span><i style="background:#8a8a96"></i>Zigarette</span><span><i style="background:var(--ok)"></i>jetzt</span></div>
+      <p class="small" style="margin:10px 0 0"><b style="color:var(--ink)">So kombinierst du:</b> Kaugummi als Hauptmittel, Mundspray nur bei plötzlicher starker Lust und nicht, solange ein Kaugummi im Mund ist (etwa 30–60 Minuten Abstand). Beim Sprühen nicht essen oder trinken.</p>
+      <p class="small" style="margin:6px 0 0">Faustregel, keine belegte Vorgabe: Spray und Kaugummi zählen zusammen, 4 Stöße entsprechen etwa 1 Kaugummi. Übelkeit, Schwindel oder Herzklopfen bedeuten: zu viel. Orientierung, keine ärztliche Dosierung.</p>
+    </div>
+    <div class="card">
+      <h2>Dein Nikotin-Mix, letzte 7 Tage</h2>
+      <div class="mixchart chart zoomable" id="mixChartS" role="button" tabindex="0" aria-label="Grafik vergrößern"></div>
+      <div class="tll"><span><i style="background:var(--red2)"></i>aus Ersatz</span><span><i style="background:#4a4a55"></i>aus Zigaretten</span><span><i style="background:#6fd49b;height:2px;width:14px"></i>Hilfslinie ca. 20 mg, kein Grenzwert</span><span>Zahl oben: Ersatz-Anteil</span></div>
+      <button class="btn zbtn" id="zOpen">Grafik groß ansehen</button>
+    </div>
+    <div class="card hero">
+      <div class="ring">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="bar" id="ring" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"/></svg>
+        <div class="ring-in"><b class="num" id="mg">0</b><span>mg Nikotin</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Gegenüber 31,25 mg</div><div class="v num" id="mgPct">–</div></div>
+        <div class="stat"><div class="k">Seit letzter Zigarette</div><div class="v num" id="since">–</div></div>
+        <div class="stat"><div class="k">Tagesziel <span id="stageName"></span></div><div class="v num" id="goal">–</div></div>
+      </div>
+    </div>
+
+
+    <div class="card">
+      <h2 id="saveH">Ersparnis heute</h2>
+      <div class="row"><div class="big num" id="save">0,00 €</div><div class="small" id="saveSub"></div></div>
+      <p class="small" id="net" style="margin-top:8px"></p>
+    </div>
+
+    <div class="card crave">
+      <h2>Akuter Schmacht? Die 3-A-Regel</h2>
+      <p class="small" style="margin:0">Eine Drangwelle dauert meist nur 2–3 Minuten. Geh diese drei Schritte durch.</p>
+      <ol class="aaa">
+        <li><div class="A">1</div><div><b>Aufschieben</b><span>Nicht sofort rauchen. Erst den 60-Sekunden-Timer abwarten, dann neu entscheiden.</span></div></li>
+        <li><div class="A">2</div><div><b>Ausweichen</b><span>Trigger meiden: Raum wechseln, Kaffee-Raucherpause oder Alkohol kurz auslassen.</span></div></li>
+        <li><div class="A">3</div><div><b>Ablenken</b><span>Großes Glas Wasser trinken, Hände beschäftigen, 10 tiefe Atemzüge.</span></div></li>
+      </ol>
+      <button class="btn red" style="width:100%;min-height:56px;font-size:17px" id="breathBtn">60-Sekunden-Timer starten</button>
+      <a class="call" href="tel:+43800810013" target="_top" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>Rauchfrei Telefon anrufen</b><em class="num">0800 810 013 · kostenlos</em></span></a>
+      <button class="btn copy" data-copy="0800810013">Nummer kopieren</button>
+    </div>
+  </section>
+
+  <!-- VERLAUF -->
+  <section class="view" id="v-hist">
+    <div class="card">
+      <h2>Gesamt seit Beginn</h2>
+      <div class="tot"><div><div class="v num" id="totCig">0</div><div class="k">Zigaretten gespart</div></div><div><div class="v num" id="totEur">0</div><div class="k">Ersparnis brutto</div></div><div><div class="v num" id="totNet">0</div><div class="k">Netto nach Ersatz</div></div></div>
+    </div>
+    <div class="card">
+      <h2>Zigaretten der letzten 7 Tage</h2>
+      <div class="chart" id="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Tag korrigieren</h2>
+      <div class="daybar"><button id="dPrev" aria-label="Vorheriger Tag">‹</button><div id="dLabel"></div><button id="dNext" aria-label="Nächster Tag">›</button></div>
+      <div id="editor"></div>
+      <p class="small" id="edNote" style="margin-top:10px"></p>
+    </div>
+    <div class="card gifts">
+      <h2>Deine Sammlung</h2>
+      <div class="bg" id="collection"></div>
+      <h2 style="margin:16px 0 8px;font:600 15px/1.3 Inter,sans-serif;color:var(--mute)">Tages-Geschenke bisher</h2>
+      <div class="bg" id="dayTotals"></div>
+    </div>
+    <div class="card">
+      <h2>Alle Tage</h2>
+      <div class="list" id="dayList"></div>
+      <button class="btn" style="width:100%;margin-top:6px" id="addDay">Früheren Tag hinzufügen</button>
+    </div>
+    <div class="card">
+      <h2>Speicher-Diagnose</h2>
+      <div class="diag" id="diag"></div>
+      <div class="btns">
+        <button class="btn" id="bSave">Jetzt speichern</button>
+        <button class="btn" id="bTest">Schreibtest prüfen</button>
+        <button class="btn" id="bExp">JSON Export</button>
+        <button class="btn" id="bImp">JSON Import</button>
+      </div>
+      <p class="small" id="ioMsg" style="margin-top:10px"></p>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="v-plan">
+    <div class="card">
+      <h2>Dein Weg als Grafik</h2>
+      <div class="fig" id="planFig" style="height:290px"></div>
+      <div class="legend"><span><i></i>Zigaretten-Ziel</span><span><i style="background:#6fd49b"></i>Kaugummi nach Bedarf, üblich 8–10 (Kreise: deine)</span><span><i class="dot"></i>Deine Zigaretten</span><span><i class="now"></i>Heute</span></div>
+      <p class="small" id="planFigNote" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Dein Nikotin-Mix, letzte 7 Tage</h2>
+      <div class="mixchart chart" id="mixChart"></div>
+      <div class="tll"><span><i style="background:var(--red2)"></i>aus Ersatz</span><span><i style="background:#4a4a55"></i>aus Zigaretten</span><span><i style="background:#6fd49b;height:2px;width:14px"></i>Hilfslinie ca. 20 mg, kein Grenzwert</span><span>Zahl oben: Ersatz-Anteil</span></div>
+      <p class="small" style="margin:10px 0 0">Ziel bis zum Rauchstopp-Tag: der rote Anteil wächst, der graue schrumpft. Das Nikotin kommt dann ohne Rauch, Teer und Kohlenmonoxid. Zu wenig Ersatz ist ein häufiger Grund für Rückfälle.</p>
+    </div>
+    <div class="card">
+      <h2>Dein 4-Stufen-Plan</h2>
+      <div class="sum" style="position:static;box-shadow:none"><div style="text-align:left;margin:0"><span class="day" id="quitLabel"></span><span id="quitSub" style="display:block;font-size:14px;color:var(--mute)"></span></div><span>Rauchstopp-Tag</span></div>
+      <div class="btns" style="margin-bottom:8px"><button class="btn" id="qEarlier">Rauchstopp früher</button><button class="btn" id="qLater">Rauchstopp später</button></div>
+      <div id="stages"></div>
+      <p class="small" id="planInfo" style="margin-top:10px"></p>
+      <div class="btns" style="margin-top:8px">
+        <button class="btn" id="pEarlier">Start 1 Tag früher</button>
+        <button class="btn" id="pLater">Start 1 Tag später</button>
+      </div>
+      <button class="btn red" style="width:100%;margin-top:10px" id="pToday">Plan heute starten</button>
+    </div>
+    <div class="card">
+      <h2>Klinischer Hintergrund</h2>
+      <h3>Fagerström 7/10</h3>
+      <p>Starke Abhängigkeit. Schrittweises Reduzieren mit Nikotinersatz (Reduce-to-Quit) senkt Entzugssymptome und erhöht die Chance auf einen dauerhaften Ausstieg.</p>
+      <h3>Systemisch aufgenommenes Nikotin</h3>
+      <p>Gezählt wird, was tatsächlich im Blut ankommt: Zigarette 1,25 mg · Kaugummi 4 mg 2,16 mg (54 %) · Mundspray (1 mg/Sprühstoß) 0,53 mg (53 %) · Pflaster 21 mg/24 h. Ausgangswert: 25 Zigaretten = 31,25 mg/Tag.</p>
+      <h3>Pflaster-Regel</h3>
+      <p>Das Pflaster ist nur an Tagen mit 0 Zigaretten erlaubt. Sobald eine Zigarette gezählt wird, wird es automatisch abgeschaltet und gesperrt. So steht es auch im Beipackzettel.</p>
+      <p>Studien zeigen, dass ein Pflaster schon einige Wochen vor dem Rauchstopp (sogenanntes Preloading) helfen kann. Das ist aber nur nach Absprache mit Ärztin oder Arzt sinnvoll. Die App bleibt bei der Sperre, bis du etwas anderes entscheidest.</p>
+      <h3>Wie viel vom Pflaster ankommt</h3>
+      <p>Die App rechnet mit 21 mg. Laut Fachinformation kommen im Blut eher etwa 16 mg an.</p>
+      <h3>Genug Ersatz nehmen</h3>
+      <p>Zu wenig Nikotinersatz ist ein häufiger Grund für Rückfälle. Wenn der Drang stark ist, lieber einen Kaugummi oder Sprühstoß mehr nehmen, innerhalb der Grenzen unten.</p>
+      <h3>Kaugummi und Mundspray kombinieren</h3>
+      <p>Kaugummi als Hauptmittel, Mundspray nur bei plötzlicher starker Lust und nicht, solange ein Kaugummi im Mund ist (etwa 30–60 Minuten Abstand). Beim Sprühen nicht essen oder trinken. Faustregel, keine belegte Vorgabe: beide zählen zusammen, 4 Sprühstöße entsprechen etwa 1 Kaugummi. Übelkeit, Schwindel oder Herzklopfen sind Zeichen für zu viel.</p>
+      <h3>Laut Leitlinie empfohlen</h3>
+      <p>Ab dem Rauchstopp: Pflaster plus ein schnell wirkendes Mittel (Kaugummi oder Mundspray). Diese Kombination wirkt besser als ein Mittel allein.</p>
+      <h3>Sicherheitsgrenzen laut Fachinformation</h3>
+      <p>Kaugummi 4 mg nach Bedarf, üblich sind 8–10 am Tag. Höchstens 1 pro Stunde und höchstens 15 pro Tag (laut Fachinformation Nicotinell). Mundspray 1 mg: höchstens 4 Sprühstöße pro Stunde und höchstens 64 pro Tag, also 64 mg. Diese 64 mg gelten laut Fachinformation als höchste Gesamtmenge pro Tag. Die App warnt ruhig, wenn du darüber kommst.</p>
+      <h3>Nikotin gesamt</h3>
+      <p>Die Linie bei etwa 15–20 mg ist eine grobe Hilfslinie, kein Grenzwert. Entscheidend ist, ob Verlangen und Entzug im Griff sind.</p>
+      <p class="small">Keine ärztliche Beratung. Dosierung und Plan bitte mit Hausarzt oder Apotheke abstimmen.</p>
+    </div>
+    <div class="card note">
+      <h2>Wichtig zu diesem Plan</h2>
+      <p style="margin:0">Stand Dezember 2026. Dieser Stufenplan ist dein persönlicher Fahrplan, keine ärztliche Verordnung und keine offizielle Vorgabe von ÖGK oder SVS. Bitte stimm ihn mit dem Rauchfrei Telefon oder deiner Hausärztin bzw. deinem Hausarzt ab, besonders die Pflaster-Dosis.</p>
+      <a class="call" href="tel:+43800810013" target="_top" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>Rauchfrei Telefon anrufen</b><em class="num">0800 810 013 · kostenlos</em></span></a>
+      <button class="btn copy" data-copy="0800810013">Nummer kopieren</button>
+    </div>
+  </section>
+
+  <!-- HILFE -->
+  <section class="view" id="v-help">
+    <div class="card">
+      <h2>Rauchfrei Telefon</h2>
+      <a class="phone num" href="tel:+43800810013" target="_top">0800 810 013</a>
+      <a class="call" href="tel:+43800810013" target="_top" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>Rauchfrei Telefon anrufen</b><em class="num">0800 810 013 · kostenlos</em></span></a>
+      <button class="btn copy" data-copy="0800810013">Nummer kopieren</button>
+      <p>Kostenlos und österreichweit: persönliche Beratung und Rückfallvorbeugung durch klinische Psychologinnen und Psychologen.</p>
+      <a class="link" href="https://rauchfrei.at" target="_blank" rel="noopener">rauchfrei.at <span>öffnen ›</span></a>
+    </div>
+    <div class="card">
+      <h2>Angebote der Kassen</h2>
+      <a class="link" href="https://www.gesundheitskasse.at" target="_blank" rel="noopener">ÖGK – kostenlose Entwöhnungsprogramme und Gruppen <span>›</span></a>
+      <a class="link" href="https://www.svs.at" target="_blank" rel="noopener">SVS – Rauchfrei-Programme, Gesundheitshunderter <span>›</span></a>
+      <a class="link" href="https://www.gesundheit.gv.at/service/beratungsstellen/nikotinsucht-beratung" target="_blank" rel="noopener">gesundheit.gv.at – Beratungsstellen <span>›</span></a>
+    </div>
+    <div class="card">
+      <h2>Vor Ort</h2>
+      <h3>Hausarzt</h3><p>Abklärung der Nikotinersatz-Dosis, Begleitung beim Ausstieg, ggf. Medikamente.</p>
+      <h3>Apotheke</h3><p>Beratung zu Kaugummi, Spray und Pflaster und deren richtiger Anwendung.</p>
+    </div>
+  </section>
+</div>
+
+<nav><div class="in" id="tabs">
+  <button data-t="start"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Start</button>
+  <button data-t="hist"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Verlauf</button>
+  <button data-t="plan"><svg viewBox="0 0 24 24"><path d="M4 18l5-5 4 3 7-8"/><path d="M15 8h5v5"/></svg>Plan</button>
+  <button data-t="help"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Hilfe</button>
+</div></nav>
+
+<div class="sos" id="sos" role="dialog" aria-modal="true" aria-label="Craving-Hilfe">
+  <div class="sos-top"><div class="dots" id="sosDots"></div><button id="sosX">Schließen</button></div>
+  <div class="sos-body" id="sosBody"></div>
+  <div class="sos-nav" id="sosNav"><button id="sosBack">Zurück</button><button class="go" id="sosNext">Weiter</button></div>
+</div>
+<div class="ov" id="ov">
+  <div class="breath" id="breath"><b class="num" id="bSec">60</b><span id="bTxt">Einatmen</span></div>
+  <p class="small" style="text-align:center;max-width:280px">4 Sekunden ein, 6 Sekunden aus. Das Verlangen wird schwächer.</p>
+  <button class="btn" id="bClose" style="min-width:180px">Beenden</button>
+</div>
+<div class="gift" id="gift" role="dialog" aria-modal="true" aria-label="Geschenk">
+  <div class="big" id="giftIc"></div>
+  <h3 id="giftH"></h3>
+  <ul id="giftL"></ul>
+  <p id="giftP"></p>
+  <button class="btn red" id="giftOk" style="min-width:200px;min-height:56px;font-size:17px">Danke!</button>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Nikotin-Mix groß">
+  <div class="ztop"><h2>Dein Nikotin-Mix</h2><button id="zClose">Schließen</button></div>
+  <div class="zin">
+    <div id="zRange"><button data-n="7">7 Tage</button><button data-n="14">14 Tage</button></div>
+    <div class="mixchart chart zchart" id="zChart"></div>
+    <div class="tll"><span><i style="background:var(--red2)"></i>aus Ersatz</span><span><i style="background:#4a4a55"></i>aus Zigaretten</span><span><i style="background:#6fd49b;height:2px;width:14px"></i>Hilfslinie ca. 20 mg, kein Grenzwert</span></div>
+    <p class="small" style="margin:8px 0 0">Tipp auf eine Säule, um die Werte des Tages zu sehen.</p>
+    <div class="zinfo" id="zInfo"></div>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Rückgängig</button></div>
+
+<script>
+{
+const KEY='rtq_tracker_v1', WN='RTQ_DATA:', OLD_V2='rtq-data-v2';
+const PRESET_AT='2026-12-04T21:08:00';
+const OLD_PRESETS=['2026-12-04T20:25:00','2026-12-04T20:43:00']; // frühere Vorbelegungen dürfen ersetzt werden
+const DEFAULT_STATE={activeDate:'',days:{}}; // öffentliche Version: keine Vorbelegung, eigene Daten per JSON-Import
+const BASE_CIG=25, CIG_MG=1.25, CIG_EUR=0.40, BASE_MG=31.25;
+const ITEMS=[
+  {k:'cigarettes',n:'Zigarette',mg:1.25,eur:0.40},
+  {k:'gum4mg',n:'Kaugummi 4 mg',mg:2.16,eur:0.45},
+  {k:'spray',n:'Mundspray 1 mg',mg:0.53,eur:0.35},
+  {k:'patch21mg',n:'Pflaster 21 mg',mg:21,eur:2.80}
+];
+const STAGES=[
+  {n:'Bis zum Rauchstopp-Tag',h:'Täglich weniger',t:'Du liegst schon bei etwa 7 Zigaretten am Tag. Das App-Ziel sinkt jeden Tag ein Stück, bis du am Rauchstopp-Tag (etwa Ende Woche 2) bei 0 bist. Gewohnheitszigaretten durch 4-mg-Kaugummi ersetzen (langsam kauen, in der Backentasche parken, ca. 1 Std. wirken lassen).'},
+  {n:'Ab Rauchstopp, 4–6 Wochen',h:'0 Zigaretten + Pflaster 21 mg',t:'Ab dem Rauchstopp-Tag keine Zigarette mehr. Morgens ein 21-mg-Pflaster (24 h) als gleichmäßige Basis. Bei Drang ein schnell wirkendes Mittel dazu (Kaugummi oder Mundspray 1 mg/Sprühstoß). Das ist laut Leitlinie die empfohlene Kombination: Pflaster plus ein schnell wirkendes Mittel. Lieber etwas mehr Ersatz als zu wenig.'},
+  {n:'Danach, 2–4 Wochen',h:'Pflaster 14 mg',t:'Auf das 14-mg-Pflaster wechseln. Kaugummi und Mundspray weiter nach Bedarf.'},
+  {n:'Danach, 2–4 Wochen',h:'Pflaster 7 mg, dann ausschleichen',t:'7-mg-Pflaster, danach Kaugummi und Mundspray schrittweise weniger, bis du ohne Nikotinersatz stabil bist. Insgesamt etwa 8–12 Wochen Nikotinersatz ab dem Rauchstopp-Tag.'}
+];
+const PATCH_WEEKS=[6,3,3]; // Grafik: 21 mg, 14 mg, 7 mg (je innerhalb der Spannen)
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const shift=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const eur=v=>v.toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const mgf=v=>v.toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDay=(k,long)=>parseKey(k).toLocaleDateString('de-AT',long?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{weekday:'short',day:'numeric',month:'short'});
+const blank=()=>({cigarettes:0,gum4mg:0,spray:0,patch21mg:0,userEdited:false,updatedAt:'',cigTimes:[],gumTimes:[],sprayTimes:[],cravings:0});
+const tms=v=>typeof v==='number'?v:(Date.parse(v)||0);
+const nowIso=()=>{const d=new Date();return keyOf(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+
+let today=keyOf(new Date()), sel=today, sday=today, state={activeDate:'',days:{},planStart:null}, last={};
+
+/* ---------- Speichern / Laden ---------- */
+function readLS(key){try{const r=localStorage.getItem(key);return r?JSON.parse(r):null}catch(e){return null}}
+function readWN(){try{return window.name.startsWith(WN)?JSON.parse(window.name.slice(WN.length)):null}catch(e){return null}}
+function pick(a,b){ // userEdited gewinnt immer gegen Standardwerte
+  if(!a)return b; if(!b)return a;
+  if(a.userEdited!==b.userEdited)return a.userEdited?a:b;
+  return tms(b.updatedAt)>tms(a.updatedAt)?b:a;
+}
+function merge(...srcs){
+  const out={activeDate:'',days:{},planStart:null,earned:{},miles:{}};
+  for(const s of srcs){ if(!s||!s.days)continue;
+    for(const k in s.days){ out.days[k]=norm(pick(out.days[k],s.days[k])) }
+    if(s.planStart&&!out.planStart)out.planStart=s.planStart;
+    if(s.quitDate&&!out.quitDate)out.quitDate=s.quitDate;
+    if(s.earned)for(const k in s.earned)out.earned[k]=[...new Set([...(out.earned[k]||[]),...(Array.isArray(s.earned[k])?s.earned[k]:[])])]; // Geschenke gehen nie verloren
+    if(s.miles)for(const k in s.miles)if(!out.miles[k])out.miles[k]=s.miles[k];
+  }
+  return out;
+}
+function norm(d){const b=blank();d=d||{};
+  if(d.gum4mg==null&&d.gum!=null)d.gum4mg=d.gum; if(d.patch21mg==null&&d.patch!=null)d.patch21mg=d.patch; // Format der Vorschau-Version
+  for(const i of ITEMS)b[i.k]=Math.max(0,Math.floor(+d[i.k]||0));
+  b.patch21mg=b.cigarettes>0?0:Math.min(1,b.patch21mg);b.userEdited=!!d.userEdited;b.cravings=Math.max(0,Math.floor(+d.cravings||0));b.updatedAt=typeof d.updatedAt==='number'?new Date(d.updatedAt).toISOString():(d.updatedAt||'');for(const t of ['cigTimes','gumTimes','sprayTimes'])b[t]=Array.isArray(d[t])?d[t].filter(Number.isFinite).slice(-80):[];return b}
+function save(){
+  state.activeDate=today;
+  const json=JSON.stringify(state); let ls=false, wn=false;
+  try{localStorage.setItem(KEY,json);ls=localStorage.getItem(KEY)===json}catch(e){}
+  try{window.name=WN+json;wn=window.name===WN+json}catch(e){}
+  last={ls,wn,at:new Date(),bytes:json.length};
+  const p=$('pill');
+  p.className='pill '+(ls||wn?'ok':'err');
+  p.textContent=ls&&wn?'Gespeichert':ls?'Gespeichert (lokal)':wn?'Nur Tab-Speicher':'Nicht gespeichert';
+  return ls||wn;
+}
+function day(k){return state.days[k]||blank()}
+function setDay(k,d){d.userEdited=true;d.updatedAt=nowIso();state.days[k]=d;save();render()}
+
+/* ---------- Aktionen ---------- */
+let undoFn=null, toastT=0;
+function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo;$('tUndo').style.display=undo?'':'none';$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),4000)}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function change(k,item,delta,fromStart){
+  const d=JSON.parse(JSON.stringify(day(k)));
+  if(item==='patch21mg'){
+    if(d.cigarettes>0){toast('Pflaster gesperrt: heute wurde geraucht');return}
+    d.patch21mg=d.patch21mg?0:1;
+  }else{
+    const nv=d[item]+delta; if(nv<0)return; d[item]=nv;
+    if(item==='cigarettes'){
+      if(delta>0){d.cigTimes.push(Date.now());if(d.patch21mg){d.patch21mg=0;toast('Pflaster automatisch abgeschaltet')}}
+      else d.cigTimes.pop();
+    }
+    const tk=item==='gum4mg'?'gumTimes':item==='spray'?'sprayTimes':null;
+    if(tk&&k===today){if(delta>0)d[tk].push(Date.now());else d[tk].pop()}
+  }
+  const before=day(k);
+  setDay(k,d);buzz();
+  if(fromStart&&delta>0){
+    const el=document.querySelector('[data-tap="'+item+'"]');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    const it=ITEMS.find(i=>i.k===item);
+    if(!(item==='cigarettes'&&before.patch21mg))toast(it.n+' +1',()=>setDay(k,before));
+  }
+}
+
+/* ---------- Rechnen ---------- */
+const mgOf=d=>ITEMS.reduce((s,i)=>s+d[i.k]*i.mg,0);
+const nrtOf=d=>ITEMS.slice(1).reduce((s,i)=>s+d[i.k]*i.eur,0);
+const dDiff=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
+function stageIdx(k){if(!state.planStart||k<state.planStart)return -1;const q=state.quitDate;if(k<q)return 0;const w=dDiff(q,k)/7;return w<PATCH_WEEKS[0]?1:w<PATCH_WEEKS[0]+PATCH_WEEKS[1]?2:3}
+function goalOf(k){ // Zigaretten-Ziel: von 7 am Planstart linear auf 0 am Rauchstopp-Tag
+  const si=stageIdx(k);if(si<0)return null;if(si>0)return {max:0,lbl:'0 · rauchfrei'};
+  const tot=Math.max(1,dDiff(state.planStart,state.quitDate)),left=dDiff(k,state.quitDate),m=Math.ceil(7*left/tot);
+  return {max:m,lbl:'max. '+m};
+}
+function lastCig(){let t=0;for(const k in state.days){const a=state.days[k].cigTimes;if(a&&a.length)t=Math.max(t,a[a.length-1])}return t}
+
+/* ---------- Darstellung ---------- */
+function renderStart(){
+  const d=day(sday), mg=mgOf(d), C=2*Math.PI*52;
+  $('today').textContent=fmtDay(today,true);
+  $('sLabel').textContent=sday===today?'Heute, '+fmtDay(today):fmtDay(sday);
+  $('sumDate').textContent=sday===today?'Heute · '+fmtDay(today):fmtDay(sday)+' · zurück zu heute ›';
+  $('sumDate').classList.toggle('past',sday!==today);
+  $('sSub').textContent=sday===today?'Aktiver Tag':'Du bearbeitest einen früheren Tag';
+  $('sNext').disabled=sday>=today;
+  $('saveH').textContent=sday===today?'Ersparnis heute':'Ersparnis an diesem Tag';
+  const r=$('ring');r.style.strokeDasharray=C;r.style.strokeDashoffset=C*(1-Math.min(mg/BASE_MG,1));
+  $('mg').textContent=mgf(mg);
+  $('sumMg').textContent=mgf(mg)+' mg';
+  const cv=day(today).cravings||0;$('sosSub').textContent=cv?'Heute schon '+cv+'× eine Welle überstanden':'Akutes Verlangen? Schritt für Schritt hindurch';
+  const pct=Math.round((1-mg/BASE_MG)*100);
+  $('mgPct').innerHTML=pct>=0?'<span class="down">−'+pct+' %</span>':'+'+(-pct)+' %';
+  const si=stageIdx(sday);
+  const gl=goalOf(sday);
+  $('stageName').textContent=si>=0?'· Stufe '+(si+1):'';
+  $('goal').textContent=gl?d.cigarettes+' Zig. · Ziel '+gl.lbl:'Plan nicht gestartet';
+  $('goal').classList.toggle('over',!!gl&&d.cigarettes>gl.max);
+  $('counters').innerHTML=ITEMS.map(i=>{
+    const v=d[i.k], locked=i.k==='patch21mg'&&d.cigarettes>0;
+    const face=i.k==='patch21mg'?(locked?'gesperrt':v?'AN':'AUS'):v;
+    const sub=i.k==='patch21mg'?(locked?'nur bei 0 Zigaretten':'21 mg / 24 h · '+eur(i.eur)):mgf(i.mg)+' mg · '+eur(i.eur);
+    return '<div class="ctr"><button class="tap'+(i.k==='patch21mg'?' patch':'')+(locked?' locked':'')+'" data-tap="'+i.k+'" aria-label="'+i.n+' antippen"><b class="num">'+face+'</b><em class="num">'+mgf(v*i.mg)+' mg</em></button>'+
+      '<div class="lbl"><strong>'+i.n+'</strong><span>'+sub+'</span></div>'+
+      (i.k==='patch21mg'?'':'<button class="minus" data-minus="'+i.k+'" '+(v?'':'disabled')+' aria-label="'+i.n+' minus 1">− 1 korrigieren</button>')+'</div>';
+  }).join('');
+  const saved=Math.max(0,BASE_CIG-d.cigarettes)*CIG_EUR, nrt=nrtOf(d);
+  $('save').textContent=eur(Math.max(0,saved));
+  $('saveSub').textContent=Math.max(0,BASE_CIG-d.cigarettes)+' Zig. weniger';
+  $('net').textContent='Netto nach Nikotinersatz: '+eur(saved-nrt)+' (Ersatzkosten '+eur(nrt)+')';
+  tick();
+}
+function tick(){
+  const t=lastCig();
+  if(!t){$('since').textContent='noch keine erfasst';return}
+  const m=Math.floor((Date.now()-t)/6e4), h=Math.floor(m/60), dd=Math.floor(h/24);
+  $('since').textContent=dd?dd+' T '+(h%24)+' h':h?h+' h '+pad(m%60)+' min':m+' min';
+}
+function renderHist(){
+  let tc=0,te=0,tn=0;for(const k in state.days){const x=state.days[k];if(!x.userEdited)continue;const sv=Math.max(0,BASE_CIG-x.cigarettes);tc+=sv;te+=sv*CIG_EUR;tn+=sv*CIG_EUR-nrtOf(x)}
+  $('totCig').textContent=tc;$('totEur').textContent=eur(te);$('totNet').textContent=eur(tn);
+  const ks=[];for(let i=6;i>=0;i--)ks.push(shift(today,-i));
+  const max=Math.max(BASE_CIG,...ks.map(k=>day(k).cigarettes));
+  $('chart').innerHTML='<div class="base" style="bottom:calc(20px + '+(BASE_CIG/max)+'*(100% - 46px))"><span>25 Basis</span></div>'+ks.map(k=>{
+    const c=day(k).cigarettes;return '<div class="col'+(k===today?' today':'')+'"><b>'+c+'</b><i style="height:calc('+(c/max)+'*(100% - 46px))"></i><span>'+parseKey(k).toLocaleDateString('de-AT',{weekday:'short'}).slice(0,2)+'</span></div>'}).join('');
+  const d=day(sel);
+  $('dLabel').textContent=sel===today?'Heute':fmtDay(sel);
+  $('dNext').disabled=sel>=today;
+  $('editor').innerHTML=ITEMS.map(i=>{
+    const v=d[i.k], locked=i.k==='patch21mg'&&d.cigarettes>0;
+    if(i.k==='patch21mg')return '<div class="ed"><div>'+i.n+'<div class="small">'+(locked?'gesperrt (geraucht)':'nur bei 0 Zig.')+'</div></div><span></span><div class="val">'+(v?'AN':'AUS')+'</div><button class="p" data-ed="patch21mg" data-d="0" '+(locked?'disabled':'')+' aria-label="Pflaster umschalten">⇄</button></div>';
+    return '<div class="ed"><div>'+i.n+'</div><button data-ed="'+i.k+'" data-d="-1" '+(v?'':'disabled')+' aria-label="'+i.n+' minus">−</button><div class="val">'+v+'</div><button class="p" data-ed="'+i.k+'" data-d="1" aria-label="'+i.n+' plus">+</button></div>';
+  }).join('');
+  $('edNote').textContent=(state.days[sel]&&state.days[sel].userEdited?'Manuell erfasst':'Noch keine Einträge')+' · '+mgf(mgOf(d))+' mg Nikotin';
+  const keys=Object.keys(state.days).concat([today]).filter((k,i,a)=>a.indexOf(k)===i).sort().reverse();
+  $('dayList').innerHTML=keys.map(k=>{const x=day(k);return '<button data-day="'+k+'" class="'+(k===sel?'sel':'')+'"><span>'+(k===today?'Heute':fmtDay(k))+'</span><span class="num">'+x.cigarettes+' Zig · '+mgf(mgOf(x))+' mg</span></button>'}).join('');
+  renderDiag();
+}
+function renderDiag(){
+  const ok=v=>'<span class="'+(v?'y':'n')+'">'+(v?'OK':'Fehler')+'</span>';
+  $('diag').innerHTML='<div>localStorage + Rücklesen '+ok(last.ls)+'</div><div>window.name + Rücklesen '+ok(last.wn)+'</div>'+
+    '<div>Erfasste Tage <span class="num">'+Object.keys(state.days).length+'</span></div>'+
+    '<div>Zuletzt gespeichert <span class="num">'+(last.at?last.at.toLocaleTimeString('de-AT'):'–')+'</span></div>';
+}
+function renderPlan(){
+  const si=stageIdx(today);
+  $('stages').innerHTML=STAGES.map((s,i)=>'<div class="stage'+(i===si?' now':i<si?' done':'')+'"><div class="dot">'+(i<si?'✓':i+1)+'</div><div><h3>'+s.h+(i===si?' · jetzt':'')+'</h3><div class="small" style="margin-bottom:4px">'+s.n+'</div><p class="small" style="margin:0">'+s.t+'</p></div></div>').join('');
+  $('planInfo').textContent=state.planStart?'Planstart: '+fmtDay(state.planStart,true):'Der Plan ist noch nicht gestartet.';
+  $('quitLabel').textContent=fmtDay(state.quitDate,true);
+  const dl=dDiff(today,state.quitDate);
+  $('quitSub').textContent=dl>0?'noch '+dl+(dl===1?' Tag':' Tage'):dl===0?'heute ist dein Rauchstopp-Tag':'seit '+(-dl)+(dl===-1?' Tag':' Tagen')+' rauchfrei geplant';
+  $('qEarlier').disabled=state.quitDate<=shift(state.planStart,1);
+  $('pEarlier').disabled=$('pLater').disabled=!state.planStart;
+}
+function drawPlan(){
+  const f=$('planFig'), W=f.clientWidth, H=f.clientHeight; if(!W||!state.planStart)return;
+  const P=state.planStart, Q=state.quitDate, qd=dDiff(P,Q), pw=PATCH_WEEKS.map(w=>w*7), DAYS=qd+pw[0]+pw[1]+pw[2]+14;
+  const L=34,R=10,T=24,PB=64,B=24, YM=10, x=d=>L+(W-L-R)*d/DAYS, y=v=>T+(H-T-PB)*(1-v/YM), si=stageIdx(today);
+  const bounds=[0,qd,qd+pw[0],qd+pw[0]+pw[1],DAYS];
+  let g='';
+  for(let i=0;i<4;i++){const x0=x(bounds[i]),x1=x(bounds[i+1]);
+    g+='<rect x="'+x0+'" y="'+T+'" width="'+(x1-x0)+'" height="'+(H-T-B)+'" fill="'+(i===si?'#1a0a0d':i%2?'#101014':'#0d0d10')+'"/>';
+    g+='<text x="'+((x0+x1)/2)+'" y="'+(T-8)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+(i===si?'#f2f2f5':'#9a9aa8')+'">'+(W<380?'S':'Stufe ')+(i+1)+'</text>';}
+  [0,7].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#1c1c22"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#9a9aa8">'+v+'</text>'});
+  g+='<text x="'+(L-6)+'" y="'+(T+10)+'" text-anchor="end" font-size="10" fill="#5d5d6a">Zig.</text>';
+  // Kaugummi-Ziel 8–10 bis zum Rauchstopp
+  g+='<rect x="'+x(0)+'" y="'+y(10)+'" width="'+(x(qd)-x(0))+'" height="'+(y(8)-y(10))+'" fill="rgba(111,212,155,.18)" stroke="#2e8b57" stroke-dasharray="3 3"/>';
+  g+='<text x="'+(x(qd)+4)+'" y="'+(y(9)+4)+'" font-size="11" fill="#6fd49b">Kaugummi üblich 8–10</text>';
+  // Ziel-Linie Zigaretten
+  g+='<polyline points="'+x(0)+','+y(7)+' '+x(qd)+','+y(0)+' '+x(DAYS)+','+y(0)+'" fill="none" stroke="#b51623" stroke-width="3" stroke-linejoin="round"/>';
+  g+='<line x1="'+x(qd)+'" x2="'+x(qd)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#b51623" stroke-dasharray="3 3"/>';
+  g+='<text x="'+(x(qd)+4)+'" y="'+(y(7)+4)+'" font-size="11" font-weight="700" fill="#f2f2f5">Rauchstopp</text>';
+  // Pflaster-Streifen
+  const pe=[qd,qd+pw[0],qd+pw[0]+pw[1],qd+pw[0]+pw[1]+pw[2]], py=H-PB+10, ph=22, cols=['#8f111b','#6b0d15','#470910'];
+  ['21 mg','14 mg','7 mg'].forEach((lb,i)=>{const x0=x(pe[i]),x1=x(pe[i+1]);g+='<rect x="'+x0+'" y="'+py+'" width="'+Math.max(0,x1-x0-2)+'" height="'+ph+'" rx="5" fill="'+cols[i]+'"/><text x="'+((x0+x1)/2)+'" y="'+(py+15)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#f2f2f5">'+lb+'</text>'});
+  g+='<text x="'+(L-6)+'" y="'+(py+15)+'" text-anchor="end" font-size="10" fill="#5d5d6a">Pfl.</text>';
+  const x0=x(pe[3]);g+='<text x="'+((x0+x(DAYS))/2)+'" y="'+(py+15)+'" text-anchor="middle" font-size="10" fill="#9a9aa8">'+(W<380?'aus':'ausschl.')+'</text>';
+  // Wochen
+  for(let w=0;w*7<DAYS;w+=2)g+='<text x="'+x(w*7+3.5)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#9a9aa8">W'+(w+1)+'</text>';
+  // echte Tage
+  const dots=Object.keys(state.days).filter(k=>state.days[k].userEdited).map(k=>[dDiff(P,k),state.days[k].cigarettes]).filter(p=>p[0]>=0&&p[0]<DAYS).sort((a,b)=>a[0]-b[0]);
+  if(dots.length>1)g+='<polyline points="'+dots.map(p=>x(p[0]+.5)+','+y(Math.min(p[1],YM))).join(' ')+'" fill="none" stroke="#f2f2f5" stroke-opacity=".45" stroke-width="1.5"/>';
+  dots.forEach(p=>{g+='<circle cx="'+x(p[0]+.5)+'" cy="'+y(Math.min(p[1],YM))+'" r="3.5" fill="#f2f2f5"/>'});
+  Object.keys(state.days).filter(k=>state.days[k].userEdited).forEach(k=>{const dd=dDiff(P,k);if(dd>=0&&dd<DAYS)g+='<circle cx="'+x(dd+.5)+'" cy="'+y(Math.min(state.days[k].gum4mg,YM))+'" r="3.5" fill="none" stroke="#6fd49b" stroke-width="1.6"/>'});
+  const td=dDiff(P,today); if(td>=0&&td<DAYS)g+='<line x1="'+x(td+.5)+'" x2="'+x(td+.5)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#6fd49b" stroke-width="2"/>';
+  f.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Plan: Zigaretten bis zum Rauchstopp-Tag auf 0, danach Pflaster 21, 14 und 7 mg">'+g+'</svg>';
+  $('planFigNote').textContent='Tag '+(td+1)+' seit Planstart. Rauchstopp-Tag: '+fmtDay(Q)+' · Pflaster in der Grafik: 6 + 3 + 3 Wochen.';
+}
+const planRO=new ResizeObserver(drawPlan); planRO.observe($('planFig'));
+
+function renderNrt(){
+  const d=day(sday), cm=d.cigarettes*1.25, nm=d.gum4mg*2.16+d.spray*0.53+d.patch21mg*21, tot=cm+nm, sc=Math.max(BASE_MG,tot);
+  $('mixBar').innerHTML='<i class="n" style="width:'+(nm/sc*100)+'%"></i><i class="c" style="width:'+(cm/sc*100)+'%"></i><u style="left:'+(20/sc*100)+'%" title="grobe Hilfslinie, kein Grenzwert"></u>';
+  $('mixN').textContent=mgf(nm);$('mixC').textContent=mgf(cm);$('mixP').textContent=(tot?Math.round(nm/tot*100):0)+' %';
+  const eq=d.gum4mg+d.spray/4; // in Kaugummi-Äquivalenten (1 Kaugummi ≈ 4 Sprühstöße)
+  const overDay=d.gum4mg>15||d.spray>64, lv=overDay?2:d.patch21mg?1:eq<8?0:1;
+  document.querySelectorAll('#amp div').forEach((el,i)=>el.classList.toggle('on',i===lv));
+  let t;
+  if(d.patch21mg)t='Pflaster ist aktiv. Bei Drang ein schnell wirkendes Mittel dazu, Kaugummi oder Mundspray. Pflaster plus schnelles Mittel ist laut Leitlinie die empfohlene Kombination.';
+  else if(lv===0)t='Kaugummi nach Bedarf, üblich sind 8–10 am Tag. Wenn das Verlangen stark ist, lieber einen Kaugummi als eine Zigarette. Kaugummi als Hauptmittel, Mundspray nur bei plötzlicher starker Lust und nicht, solange ein Kaugummi im Mund ist (etwa 30–60 Minuten Abstand).';
+  else if(lv===1)t='Du nimmst Ersatz im üblichen Bereich ('+d.gum4mg+' Kaugummis, '+d.spray+' Sprühstöße). Jede Zigarette, die du durch Ersatz tauschst, ist ein Gewinn.';
+  else t='Heute mehr als die Höchstmenge laut Fachinformation Nicotinell. Bitte eine Pause beim Ersatz machen.';
+  if(tot<15&&stageIdx(sday)<=0)t+=' Dein Nikotin gesamt liegt mit '+mgf(tot)+' mg unter der groben Hilfslinie von 15–20 mg. Das ist kein Grenzwert: entscheidend ist, ob Verlangen und Entzug im Griff sind.';
+  // Sicherheitsgrenzen laut Fachinformation
+  const hr=Date.now()-36e5, gH=d.gumTimes.filter(x=>x>hr).length, sH=d.sprayTimes.filter(x=>x>hr).length, w=[];
+  if(d.gum4mg>15)w.push('<b>Mehr als 15 Kaugummis heute ('+d.gum4mg+').</b> Das ist laut Fachinformation Nicotinell die Höchstmenge für 4 mg.');
+  if(d.spray>64)w.push('<b>Mehr als 64 Sprühstöße heute ('+d.spray+').</b> Das ist laut Fachinformation die Höchstmenge.');
+  if(sday===today&&gH>1)w.push('<b>'+gH+' Kaugummis in der letzten Stunde.</b> Laut Fachinformation Nicotinell höchstens 1 pro Stunde.');
+  if(sday===today&&sH>4)w.push('<b>'+sH+' Sprühstöße in der letzten Stunde.</b> Laut Fachinformation höchstens 4 pro Stunde.');
+  const wb=$('nrtWarn');wb.hidden=!w.length;
+  wb.innerHTML=w.length?w.join('<br>')+'<br>Bitte jetzt eine Pause beim Ersatz machen. Bei Übelkeit, Schwindel oder Herzklopfen und wenn du öfter so viel brauchst: ärztlich abklären oder Rauchfrei Telefon anrufen.':'';
+  const last=Math.max(d.gumTimes.slice(-1)[0]||0,d.sprayTimes.slice(-1)[0]||0);
+  if(sday===today&&!d.patch21mg){
+    if(last){const m=Math.floor((Date.now()-last)/6e4);t+=' Letzter Ersatz '+(m<2?'gerade eben':'vor '+(m<60?m+' min':Math.floor(m/60)+' h '+pad(m%60)+' min'))+'.'+(m>=60&&!overDay&&d.gum4mg<15?' Ein Kaugummi jetzt kann der nächsten Welle zuvorkommen.':'')}
+  }
+  $('nrtTip').textContent=t;
+  const g=goalOf(sday), si=stageIdx(sday);
+  const row=(lbl,val,txt,pct,cls,mark,sub)=>'<div class="gl"><div class="row"><span>'+lbl+'</span><span><b>'+val+'</b> '+txt+'</span></div><div class="meter"><i class="'+cls+'" style="width:'+Math.min(100,pct)+'%"></i>'+(mark!=null?'<u style="left:'+mark+'%"></u>':'')+'</div><small>'+sub+'</small></div>';
+  let gh='';
+  if(g){const over=d.cigarettes>g.max, sc2=Math.max(7,d.cigarettes,g.max);
+    gh+=row('Zigaretten',d.cigarettes,'von max. '+g.max,d.cigarettes/sc2*100,over?'over':'ok',g.max/sc2*100,
+      si>0?'Ab dem Rauchstopp-Tag: 0. Jeder rauchfreie Tag zählt.':over?'Heute drüber, das ist okay. Morgen ist das Ziel '+(goalOf(shift(sday,1))||{max:0}).max+'.':'Im Ziel. Bis zum Rauchstopp-Tag sinkt es schrittweise.');}
+  if(si<=0){const e=Math.round(eq*10)/10;
+    gh+=row('Kaugummis',e.toLocaleString('de-AT'),'nach Bedarf, üblich 8–10',e/15*100,overDay?'over':(e>=8?'ok':''),15/15*100-0.5,'Kein Muss. Höchstmenge laut Fachinformation Nicotinell: Kaugummi 4 mg max. 1 pro Stunde und 15 pro Tag (Strich), Mundspray max. 4 Stöße pro Stunde und 64 pro Tag.');}
+  else gh+=row('Ersatz',d.patch21mg?'Pflaster':'kein Pflaster','',d.patch21mg?100:0,d.patch21mg?'ok':'',null,'Pflaster als Basis, bei Drang ein schnell wirkendes Mittel dazu.');
+  gh+=row('Nikotin',mgf(tot),'mg · Hilfslinie 15–20',tot/31.25*100,'',20/31.25*100,'Grobe Hilfslinie, kein Grenzwert. Entscheidend ist, ob Verlangen und Entzug im Griff sind. Vorher: 31,25 mg.');
+  $('goals').innerHTML=gh;
+  const day0=parseKey(sday).getTime(), pos=ts=>Math.max(0,Math.min(100,(ts-day0)/864e5*100));
+  let h='';d.cigTimes.forEach(ts=>h+='<i class="c" style="left:'+pos(ts)+'%"></i>');d.gumTimes.forEach(ts=>h+='<i class="g" style="left:'+pos(ts)+'%"></i>');d.sprayTimes.forEach(ts=>h+='<i class="s" style="left:'+pos(ts)+'%"></i>');
+  if(sday===today)h+='<span class="now" style="left:'+pos(Date.now())+'%"></span>';
+  const untimed=(d.gum4mg-d.gumTimes.length)+(d.spray-d.sprayTimes.length)+(d.cigarettes-d.cigTimes.length);
+  $('tl').innerHTML=h;
+  $('tl').title=untimed>0?untimed+' Einträge ohne Uhrzeit (vor dieser Version erfasst)':'';
+}
+function mixHtml(n,big){
+  const ks=[];for(let i=n-1;i>=0;i--)ks.push(shift(today,-i));
+  const vals=ks.map(k=>{const d=day(k);return {k,c:d.cigarettes*1.25,n:d.gum4mg*2.16+d.spray*0.53+d.patch21mg*21}});
+  const mx=Math.max(BASE_MG,...vals.map(v=>v.c+v.n));
+  return '<div class="base" style="bottom:calc(20px + '+(BASE_MG/mx)+'*(100% - 46px))"><span>31,25 mg vorher</span></div><div class="base" style="border-top-color:#6fd49b;bottom:calc(20px + '+(20/mx)+'*(100% - 46px))"></div>'+vals.map(v=>{const t=v.n+v.c;
+    return (big?'<button class="col'+(v.k===zsel?' pick':'')+(v.k===today?' today':'')+'" data-mixday="'+v.k+'" aria-label="'+fmtDay(v.k)+'">':'<div class="col'+(v.k===today?' today':'')+'">')+
+    '<b>'+(big&&n>7&&v.k!==(zsel||today)?'':(t?Math.round(v.n/t*100)+'%':'–'))+'</b><div class="stk" style="height:calc('+(t/mx)+'*(100% - 46px))"><i class="c" style="height:'+(t?v.c/t*100:0)+'%"></i><i class="n" style="height:'+(t?v.n/t*100:0)+'%"></i></div><span>'+(n>7&&big?parseKey(v.k).getDate()+'.':parseKey(v.k).toLocaleDateString('de-AT',{weekday:'short'}).slice(0,2))+'</span>'+(big?'</button>':'</div>')}).join('');
+}
+let zsel=null, zn=7;
+function renderMix(){
+  const h=mixHtml(7,false);$('mixChart').innerHTML=h;$('mixChartS').innerHTML=h;
+  if($('zoom').classList.contains('on'))renderZoom();
+}
+function renderZoom(){
+  $('zChart').style.gridTemplateColumns='repeat('+zn+',minmax(0,1fr))';
+  $('zChart').innerHTML=mixHtml(zn,true);
+  document.querySelectorAll('#zRange button').forEach(b=>b.classList.toggle('on',+b.dataset.n===zn));
+  const k=zsel||today,d=day(k),c=d.cigarettes*1.25,nm=d.gum4mg*2.16+d.spray*0.53+d.patch21mg*21,t=c+nm;
+  $('zInfo').innerHTML='<h3>'+(k===today?'Heute, ':'')+fmtDay(k,true)+'</h3>'+
+    '<div class="zrow"><span><i style="background:var(--red2)"></i>aus Ersatz</span><b class="num">'+mgf(nm)+' mg</b></div>'+
+    '<div class="zsub">'+d.gum4mg+' Kaugummi'+(d.gum4mg===1?'':'s')+' · '+d.spray+(d.spray===1?' Sprühstoß':' Sprühstöße')+(d.patch21mg?' · Pflaster 21 mg':'')+'</div>'+
+    '<div class="zrow"><span><i style="background:#4a4a55"></i>aus Zigaretten</span><b class="num">'+mgf(c)+' mg</b></div>'+
+    '<div class="zsub">'+d.cigarettes+' Zigarette'+(d.cigarettes===1?'':'n')+'</div>'+
+    '<div class="zrow"><span>Ersatz-Anteil</span><b class="num">'+(t?Math.round(nm/t*100)+' %':'–')+'</b></div>'+
+    '<div class="zrow"><span>Nikotin gesamt</span><b class="num">'+mgf(t)+' mg</b></div>'+
+    (d.userEdited?'':'<div class="zsub">Für diesen Tag ist nichts eingetragen.</div>');
+}
+function openZoom(){zsel=today;$('zoom').classList.add('on');renderZoom()}
+
+/* Geschenke & Motivation */
+const IC={
+ check:'<path d="M5 12l5 5 9-10"/>',
+ drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+ wave:'<path d="M2 14c3 0 3-4 6-4s3 4 6 4 3-4 6-4 2 2 2 2"/><path d="M2 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/>',
+ zero:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
+ gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S9 9 12 9zm0 0c2-4 6-4 6-1.5S15 9 12 9z"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ coin:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9a3 3 0 1 0 0 6M8 11h5M8 13h5"/>'
+};
+const svg=k=>'<svg viewBox="0 0 24 24">'+IC[k]+'</svg>';
+const BD=[
+ {id:'goal',n:'Unter dem Tagesziel',d:'nicht mehr Zigaretten als dein Ziel',ic:'check'},
+ {id:'mix',n:'Mehr Ersatz als Rauch',d:'mehr Nikotin aus Ersatz als aus Zigaretten',ic:'drop'},
+ {id:'nrt',n:'Ersatz-Ziel erreicht',d:'früheres Geschenk, bleibt in deiner Sammlung',ic:'star',legacy:true},
+ {id:'crave',n:'Welle überstanden',d:'Craving-Hilfe bis zum Ende',ic:'wave'},
+ {id:'zero',n:'Rauchfreier Tag',d:'ein ganzer Tag ohne Zigarette',ic:'zero'}
+];
+const MI=[
+ {id:'g3',n:'3 Tage in Folge im Ziel',ic:'star'},{id:'g7',n:'7 Tage in Folge im Ziel',ic:'star'},
+ {id:'quit',n:'Rauchstopp-Tag geschafft',ic:'gift'},{id:'f7',n:'1 Woche rauchfrei',ic:'gift'},{id:'f30',n:'1 Monat rauchfrei',ic:'gift'},
+ {id:'c10',n:'10 Wellen überstanden',ic:'wave'},{id:'e50',n:'50 € gespart',ic:'coin'},{id:'e100',n:'100 € gespart',ic:'coin'}
+];
+function qualifies(k){
+  const d=day(k);if(!d.userEdited)return [];
+  const r=[],g=goalOf(k),cm=d.cigarettes*1.25,nm=d.gum4mg*2.16+d.spray*0.53+d.patch21mg*21;
+  if(g&&d.cigarettes<=g.max)r.push('goal');
+  if(nm>cm&&nm>0)r.push('mix');
+  if(d.cravings>0)r.push('crave');
+  if(d.cigarettes===0)r.push('zero');
+  return r;
+}
+function runMax(ks,id){let best=0,cur=0,prev=null;for(const k of ks){const ok=(state.earned[k]||[]).includes(id)&&(!prev||shift(prev,1)===k);cur=(state.earned[k]||[]).includes(id)?(ok?cur+1:1):0;best=Math.max(best,cur);prev=k}return best}
+function evalGifts(){
+  state.earned=state.earned||{};state.miles=state.miles||{};
+  const fresh=[];
+  for(const k of Object.keys(state.days).sort()){
+    const now=k<today?qualifies(k):(k===today&&day(k).cravings>0?['crave']:[]);
+    const had=state.earned[k]||[];
+    for(const id of now)if(!had.includes(id)){had.push(id);fresh.push(BD.find(b=>b.id===id))}
+    if(had.length)state.earned[k]=had;
+  }
+  const ks=Object.keys(state.earned).sort();
+  let cr=0,eur=0;for(const k in state.days){const d=state.days[k];if(!d.userEdited)continue;cr+=d.cravings||0;if(k<today)eur+=Math.max(0,BASE_CIG-d.cigarettes)*CIG_EUR}
+  const hit={g3:runMax(ks,'goal')>=3,g7:runMax(ks,'goal')>=7,quit:state.quitDate<today&&(state.earned[state.quitDate]||[]).includes('zero'),
+    f7:runMax(ks,'zero')>=7,f30:runMax(ks,'zero')>=30,c10:cr>=10,e50:eur>=50,e100:eur>=100};
+  for(const m of MI)if(hit[m.id]&&!state.miles[m.id]){state.miles[m.id]=today;fresh.push(m)}
+  return fresh;
+}
+let giftQ=[];
+function celebrate(list){
+  if(!list.length)return;
+  const big=list.find(x=>MI.includes(x))||list[0];
+  $('giftIc').innerHTML=svg(big.ic);
+  $('giftH').textContent=list.length===1?'Ein Geschenk für dich':list.length+' Geschenke für dich';
+  const c={};list.forEach(x=>c[x.n]=(c[x.n]||0)+1);
+  $('giftL').innerHTML=Object.keys(c).map(n=>'<li>'+(c[n]>1?c[n]+'× ':'')+n+'</li>').join('');
+  $('giftP').textContent=pickLine(PRAISE);
+  $('gift').classList.add('on');buzz();
+}
+$('giftOk').onclick=()=>$('gift').classList.remove('on');
+function checkGifts(){const f=evalGifts();if(f.length){save();celebrate(f)}}
+const PRAISE=['Stark. Genau so geht Reduce-to-Quit: Schritt für Schritt.','Darauf darfst du stolz sein. Dein Körper merkt jede Zigarette weniger.','Jeder Tag im Ziel macht den nächsten leichter.','Du zeigst dir gerade selbst, dass du es kannst.','Gut gemacht. Gönn dir heute etwas Schönes von dem gesparten Geld.'];
+const KIND=['Ein schwieriger Tag ist kein verlorener Weg. Morgen zählt neu.','Rückschläge gehören zum Aufhören dazu. Du bist nicht gescheitert, du lernst.','Sei freundlich zu dir. Du machst etwas Schweres, und du bleibst dran.','Jede Zigarette weniger als früher ist schon ein Gewinn. Weiter geht es.'];
+const AFTER=['Du hast eine Welle ausgesessen. Das ist echte Stärke.','Das Verlangen war da, und du hast entschieden. Großartig.','Mit jeder überstandenen Welle wird dein Gehirn ruhiger.'];
+const DAILY=['Du musst nicht perfekt sein. Du musst nur heute dranbleiben.','Jede Zigarette, die du nicht rauchst, ist ein kleines Geschenk an dich.','Ein Craving dauert Minuten. Dein Erfolg bleibt.','Nikotinersatz ist kein Schummeln. Er ist dein Werkzeug.','Dein Körper erholt sich schon: Kohlenmonoxid sinkt, Atem wird freier.','Heute zählt. Nicht gestern, nicht morgen.','Du hast schon so viel geschafft. Schau in deinen Verlauf.'];
+function pickLine(a){const d=parseKey(today),n=d.getFullYear()*400+d.getMonth()*31+d.getDate();return a[n%a.length]}
+function renderGifts(){
+  const d=day(today),q=qualifies(today).filter(x=>x!=='crave'),got=state.earned[today]||[],g=goalOf(today);
+  $('todayBadges').innerHTML=BD.filter(b=>!b.legacy).map(b=>{
+    const isGot=got.includes(b.id),live=!isGot&&q.includes(b.id);
+    let st=isGot?'geschafft':live?'auf Kurs, wird um Mitternacht vergeben':'heute noch offen';
+    if(!isGot&&!live){
+      if(b.id==='goal'&&g&&d.cigarettes>g.max)st='heute nicht, morgen neue Chance';
+      if(b.id==='zero'&&d.cigarettes>0)st='kommt mit dem Rauchstopp';
+      if(b.id==='crave')st='Craving-Hilfe durchtippen';
+      if(b.id==='mix')st='ein Kaugummi mehr hilft';
+    }
+    return '<div class="bd '+(isGot?'got':live?'live':'')+'"><div class="ic">'+svg(b.ic)+'</div><div><b>'+b.n+'</b><span>'+st+'</span></div></div>';
+  }).join('');
+  const nx=MI.find(m=>!state.miles[m.id]);
+  const ql=dDiff(today,state.quitDate);
+  $('nextGift').innerHTML=!state.miles.quit&&ql>=0?'Großes Geschenk: <b>Rauchstopp-Tag geschafft</b> '+(ql?'in '+ql+(ql===1?' Tag':' Tagen'):'heute'):nx?'Nächstes großes Geschenk: <b>'+nx.n+'</b>':'Du hast alle großen Geschenke gesammelt.';
+  // Motivation
+  const y=shift(today,-1),gy=goalOf(y),dy=day(y);
+  let line;
+  if(d.cravings>0)line=pickLine(AFTER);
+  else if((g&&d.cigarettes>g.max)||(gy&&dy.userEdited&&dy.cigarettes>gy.max))line=pickLine(KIND);
+  else if(got.length||q.length>=2)line=pickLine(PRAISE);
+  else line=pickLine(DAILY);
+  $('motTxt').textContent=line;
+  // Sammlung
+  $('collection').innerHTML=MI.map(m=>'<div class="bd '+(state.miles[m.id]?'got':'')+'"><div class="ic">'+svg(m.ic)+'</div><div><b>'+m.n+'</b><span>'+(state.miles[m.id]?'am '+fmtDay(state.miles[m.id]):'noch offen')+'</span></div></div>').join('');
+  const cnt={};for(const k in state.earned)for(const id of state.earned[k])cnt[id]=(cnt[id]||0)+1;
+  $('dayTotals').innerHTML=BD.filter(b=>!b.legacy||cnt[b.id]).map(b=>'<div class="bd '+(cnt[b.id]?'got':'')+'"><div class="ic">'+svg(b.ic)+'</div><div><b>'+(cnt[b.id]||0)+'× '+b.n+'</b><span>'+b.d+'</span></div></div>').join('');
+}
+function render(){renderStart();renderNrt();renderHist();renderPlan();drawPlan();renderMix();renderGifts()}
+
+/* ---------- Tabs ---------- */
+function show(t){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  window.scrollTo(0,0);
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+
+/* ---------- Ereignisse ---------- */
+$('counters').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tap]'),m=e.target.closest('[data-minus]');
+  if(t){const h=sday===today?sprayHint(t.dataset.tap):'';change(sday,t.dataset.tap,1,true);if(h)toast(h,null)}
+  if(m)change(sday,m.dataset.minus,-1,false);
+});
+$('editor').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)change(sel,b.dataset.ed,+b.dataset.d,false)});
+$('dayList').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){sel=b.dataset.day;renderHist()}});
+$('sumDay').onclick=()=>{if(sday!==today){sday=today;renderStart();renderNrt()}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const k=keyOf(new Date());if(k!==today){today=k;sday=k;sel=k;render();checkGifts()}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast('Nummer kopiert: 0800 810 013')}catch(err){toast('Bitte wählen: 0800 810 013')}});
+function sprayHint(item){ // nur Hinweis, nie blockieren
+  if(item!=='spray')return '';
+  const lg=day(today).gumTimes.slice(-1)[0]||0;
+  return lg&&Date.now()-lg<18e5?'Besser kurz warten: Kaugummi und Spray nicht zugleich (etwa 30–60 Minuten Abstand).':'';
+}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-quick]');if(q){const h=sprayHint(q.dataset.quick);change(sday,q.dataset.quick,1,false);toast(h||((q.dataset.quick==='spray'?'Mundspray':'Kaugummi')+' +1 eingetragen'+($('nrtWarn').hidden?'':' · Grenze beachten')),null)}});
+$('zOpen').onclick=openZoom;$('mixChartS').onclick=openZoom;
+$('zClose').onclick=()=>$('zoom').classList.remove('on');
+$('zRange').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){zn=+b.dataset.n;renderZoom()}});
+$('zChart').addEventListener('click',e=>{const b=e.target.closest('[data-mixday]');if(b){zsel=b.dataset.mixday;renderZoom()}});
+$('sPrev').onclick=()=>{sday=shift(sday,-1);renderStart();renderNrt()};
+$('sNext').onclick=()=>{if(sday<today){sday=shift(sday,1);renderStart();renderNrt()}};
+$('dPrev').onclick=()=>{sel=shift(sel,-1);renderHist()};
+$('dNext').onclick=()=>{if(sel<today){sel=shift(sel,1);renderHist()}};
+$('addDay').onclick=()=>{const ks=Object.keys(state.days).concat([today]).sort();const k=shift(ks[0],-1);state.days[k]=blank();save();sel=k;renderHist()};
+$('tUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
+$('pToday').onclick=()=>{state.planStart=today;state.quitDate=shift(today,13);save();render()};
+$('qEarlier').onclick=()=>{if(state.quitDate>shift(state.planStart,1)){state.quitDate=shift(state.quitDate,-1);save();render()}};
+$('qLater').onclick=()=>{state.quitDate=shift(state.quitDate,1);save();render()};
+$('pEarlier').onclick=()=>{state.planStart=shift(state.planStart,-1);if(state.quitDate<=state.planStart)state.quitDate=shift(state.planStart,1);save();render()};
+$('pLater').onclick=()=>{state.planStart=shift(state.planStart,1);if(state.quitDate<=state.planStart)state.quitDate=shift(state.planStart,1);save();render()};
+$('bSave').onclick=()=>{const r=save();renderDiag();$('ioMsg').textContent=r?'Gespeichert und zurückgelesen.':'Speichern fehlgeschlagen.'};
+$('bTest').onclick=()=>{
+  const probe='t'+Date.now();let ls=false,wn=false;
+  try{localStorage.setItem('rtq-probe',probe);ls=localStorage.getItem('rtq-probe')===probe;localStorage.removeItem('rtq-probe')}catch(e){}
+  try{wn=readWN()!==null&&JSON.stringify(readWN())===JSON.stringify(state)}catch(e){}
+  $('ioMsg').textContent='Schreibtest: localStorage '+(ls?'OK':'Fehler')+' · window.name '+(wn?'OK':'Fehler');
+};
+$('bExp').onclick=async()=>{
+  const json=JSON.stringify(state,null,2), name='rauchfrei-backup-'+today+'.json';
+  let msg='';
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();msg='Datei '+name+' wird gespeichert. '}catch(e){}
+  try{await navigator.clipboard.writeText(json);msg+='Daten auch in die Zwischenablage kopiert.'}catch(e){}
+  $('ioMsg').textContent=msg||'Export hier nicht möglich.';
+};
+$('bImp').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{
+    let data=JSON.parse(rd.result);
+    if(Array.isArray(data))data={days:Object.fromEntries(data.filter(x=>x&&x.date).map(x=>[x.date,x]))};
+    if(!data.days)throw 0;
+    for(const k in data.days)state.days[k]=norm(Object.assign({},data.days[k],{userEdited:true}));
+    if(data.planStart&&!state.planStart)state.planStart=data.planStart;
+    if(data.quitDate)state.quitDate=data.quitDate;
+    save();render();$('ioMsg').textContent='Import erfolgreich: '+Object.keys(data.days).length+' Tage.';
+  }catch(err){$('ioMsg').textContent='Datei konnte nicht gelesen werden.'}};
+  rd.readAsText(f);e.target.value='';
+};
+
+
+/* Craving-Hilfe */
+const SOS=[
+ {h:'Stopp. Es ist nur eine Welle.',p:'Das Verlangen steigt an, erreicht einen Gipfel und flaut wieder ab. Meist dauert das nur 3 bis 5 Minuten. Du musst jetzt nichts entscheiden. Du hast schon viele Wellen überstanden, diese schaffst du auch.'},
+ {h:'Nikotin ohne Rauch',p:'Ist dein letzter Kaugummi schon etwa eine Stunde her? Dann nimm jetzt einen. Mundspray nur bei plötzlicher starker Lust und nicht, solange ein Kaugummi im Mund ist. Beim Sprühen nicht essen oder trinken. Tipp an, was du nimmst, dann wird es eingetragen.',act:'nrt'},
+ {h:'Ein großes Glas Wasser',p:'Trink es langsam, Schluck für Schluck. Das beschäftigt Mund und Hände und gibt der Welle Zeit.'},
+ {h:'60 Sekunden atmen',p:'4 Sekunden ein, 6 Sekunden aus. Starte den Timer und folge dem Kreis.',act:'breath'},
+ {h:'Aufstehen und Ort wechseln',p:'Geh in einen anderen Raum, ans Fenster oder ein paar Schritte. Beschäftige die Hände: Gummiband, Stift, Abwasch, Nachricht an jemanden.'},
+ {h:'Eine Minute beobachten',p:'Spür hin: Ist das Verlangen schwächer als am Anfang? Es kommt und geht. Jede Welle, die du ohne Zigarette überstehst, macht die nächste leichter.'},
+ {h:'Geschafft.',done:true}
+];
+let sosI=0, sosT=0;
+function sosRender(){
+  clearInterval(sosT);
+  const st=SOS[sosI], last=sosI===SOS.length-1;
+  $('sosDots').innerHTML=SOS.map((_,i)=>'<i class="'+(i<=sosI?'on':'')+'"></i>').join('');
+  let h;
+  if(st.done){
+    const n=day(today).cravings||0;
+    h='<div class="won num">'+n+'</div><h3>Geschafft. Gut gemacht.</h3><p style="color:var(--ink)">'+pickLine(AFTER)+'</p><div class="bd got" style="max-width:320px"><div class="ic">'+svg('wave')+'</div><div><b>Geschenk: Welle überstanden</b><span>liegt jetzt in deiner Sammlung</span></div></div><p>'+(n===1?'Das war heute deine erste bewältigte Welle.':'Heute hast du schon '+n+' Wellen ohne Zigarette überstanden.')+'</p>'+
+      '<a class="call" href="tel:+43800810013" target="_top" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>Rauchfrei Telefon anrufen</b><em class="num">0800 810 013 · kostenlos</em></span></a>'+
+      '<button class="btn copy" data-copy="0800810013">Nummer kopieren</button>';
+  }else{
+    h='<div class="sos-n">'+(sosI+1)+'</div><h3>'+st.h+'</h3><p>'+st.p+'</p>';
+    if(st.act==='nrt')h+='<div class="sos-row"><button class="btn red" data-sosadd="gum4mg">Kaugummi +1</button><button class="btn red" data-sosadd="spray">Mundspray +1</button></div><p class="small" id="sosAdded"></p>';
+    if(st.act==='breath')h+='<div class="mini-breath" id="mb"><b class="num" id="mbS">60</b><span id="mbT">bereit</span></div><button class="btn red" id="mbGo">Timer starten</button>';
+  }
+  $('sosBody').innerHTML=h;
+  $('sosBack').style.visibility=sosI&&!last?'visible':'hidden';
+  $('sosNext').textContent=last?'Fertig':sosI===SOS.length-2?'Welle überstanden':'Weiter';
+}
+function sosOpen(){sosI=0;$('sos').classList.add('on');sosRender()}
+function sosClose(){clearInterval(sosT);$('sos').classList.remove('on')}
+$('sosBtn').onclick=sosOpen;
+$('sosX').onclick=sosClose;
+$('sosBack').onclick=()=>{if(sosI>0){sosI--;sosRender()}};
+$('sosNext').onclick=()=>{
+  if(sosI===SOS.length-1){sosClose();renderStart();return}
+  if(sosI===SOS.length-2){const d=JSON.parse(JSON.stringify(day(today)));d.cravings=(d.cravings||0)+1;setDay(today,d);evalGifts();save();renderGifts()}
+  sosI++;sosRender();
+};
+$('sosBody').addEventListener('click',e=>{
+  const a=e.target.closest('[data-sosadd]');
+  if(a){const h=sprayHint(a.dataset.sosadd);change(today,a.dataset.sosadd,1,false);$('sosAdded').textContent=(a.dataset.sosadd==='spray'?'Mundspray':'Kaugummi')+' für heute eingetragen. '+h}
+  if(e.target.closest('#mbGo')){
+    let s=60;const b=$('mb');e.target.closest('#mbGo').style.display='none';
+    const ph=()=>{const i=(60-s)%10<4;b.className='mini-breath '+(i?'in':'out');$('mbT').textContent=i?'Einatmen':'Ausatmen';$('mbS').textContent=s};
+    ph();clearInterval(sosT);sosT=setInterval(()=>{s--;ph();if(s<=0){clearInterval(sosT);$('mbT').textContent='geschafft';b.className='mini-breath'}},1000);
+  }
+});
+
+/* Atemtimer */
+let bT=0;
+function stopBreath(){clearInterval(bT);$('ov').classList.remove('on')}
+$('breathBtn').onclick=()=>{
+  let s=60;const b=$('breath');$('ov').classList.add('on');$('bSec').textContent=s;
+  const phase=()=>{const p=(60-s)%10<4;b.className='breath '+(p?'in':'out');$('bTxt').textContent=p?'Einatmen':'Ausatmen'};
+  phase();clearInterval(bT);
+  bT=setInterval(()=>{s--;$('bSec').textContent=s;phase();if(s<=0){stopBreath();toast('Geschafft. Gut gemacht.')}},1000);
+};
+$('bClose').onclick=stopBreath;
+
+/* Tageswechsel & Uhr */
+setInterval(()=>{const k=keyOf(new Date());if(k!==today){if(sel===today)sel=k;if(sday===today)sday=k;today=k;render();checkGifts();renderGifts()}else{tick();renderNrt()}},30000);
+
+/* Start */
+state=merge(readLS(KEY),readWN(),readLS(OLD_V2));
+if(!state.planStart)state.planStart='2026-11-30'; // Tag 1 = Mo 30.11. (laut Nutzer-Protokoll), per Buttons verschiebbar
+if(!state.quitDate||state.quitDate<=state.planStart)state.quitDate=shift(state.planStart,13); // Rauchstopp-Tag: Ende Woche 2, verschiebbar
+for(const k in DEFAULT_STATE.days){const x=state.days[k];if(!x||!x.userEdited||OLD_PRESETS.includes(x.updatedAt))state.days[k]=norm(DEFAULT_STATE.days[k])} // Startwerte nur, wenn der Tag noch fehlt
+state.earned=state.earned||{};state.miles=state.miles||{};
+const firstGifts=evalGifts();
+save();
+show('start');
+render();
+if(firstGifts.length)celebrate(firstGifts);
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
