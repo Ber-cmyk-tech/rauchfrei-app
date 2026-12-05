@@ -187,6 +187,22 @@ p{margin:0 0 10px;color:#c9c9d3}
 .fsbox .chart{height:58vh;min-height:260px}.fsbox .fig{height:62vh;min-height:300px;margin:0}
 .fsbox .tl{height:120px}.fsbox .tl i.c{height:44px}.fsbox .tl i.g{height:84px}.fsbox .tl i.s{height:62px}.fsbox .tl i{width:5px}
 .fsbox .hm{grid-template-columns:34px repeat(8,minmax(0,1fr));gap:5px;font-size:13px}.fsbox .hm i{height:48px;font-size:15px}.fsbox .hm .dl{line-height:48px}
+@media (orientation:landscape) and (max-height:520px){
+ .zoom{padding:calc(6px + var(--safe-t)) calc(14px + env(safe-area-inset-right,0px)) calc(6px + var(--safe-b)) calc(14px + env(safe-area-inset-left,0px))}
+ #fs .ztop{max-width:none;margin-bottom:4px}#fs .ztop h2{font-size:17px}#fs .ztop button{min-height:40px;padding:0 14px;font-size:15px}
+ .fsbox{max-width:none}
+ .fsbox .chart{height:calc(100vh - 92px);height:calc(100dvh - 92px);min-height:170px}
+ .fsbox .fig{height:calc(100vh - 106px);height:calc(100dvh - 106px);min-height:200px}
+ .fsbox .fig+.legend{margin-top:6px!important;font-size:12px}
+ .fsbox .tl{height:calc(100vh - 170px);height:calc(100dvh - 170px);min-height:90px}
+ .fsbox .hm{gap:3px}.fsbox .hm i{height:calc((100dvh - 170px)/8);min-height:22px;font-size:13px}.fsbox .hm .dl{line-height:calc((100dvh - 170px)/8)}
+ .fsbox .seg{margin-bottom:6px!important}
+ .zoom .ztop{max-width:none;margin-bottom:4px}.zoom .ztop h2{font-size:17px}.zoom .ztop button{min-height:40px;padding:0 14px;font-size:15px}
+ #zoom .zin{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:16px;align-items:start}
+ #zoom .zin>*{grid-column:1}#zoom #zInfo{grid-column:2;grid-row:1/span 4;margin-top:0}
+ #zoom .zchart{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:160px}
+ #zoom .zin>p.small{display:none}
+}
 .brief{display:grid;gap:6px;font-size:15px}.brief div{display:grid;grid-template-columns:96px 1fr;gap:8px}.brief span{color:var(--mute);font-size:14px}
 .lbl .pl{display:block;color:#6fd49b;font-size:12px;margin-top:2px}
 .altrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.alt h2+.altrow{border-top:0;padding-top:0}
@@ -1401,7 +1417,8 @@ function renderFs(){
 document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(!z||z.closest('#fs'))return;fsKind=z.dataset.zoom;$('fs').classList.add('on');renderFs()});
 $('fsBox').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m&&fsKind==='heat'){stM=m.dataset.m;renderStats();renderFs()}});
 $('fsClose').onclick=()=>$('fs').classList.remove('on');
-window.addEventListener('resize',()=>{if($('fs').classList.contains('on')&&fsKind==='plan')drawPlan($('fsPlan'))});
+window.addEventListener('resize',()=>{if($('fs').classList.contains('on')&&fsKind==='plan')requestAnimationFrame(()=>drawPlan($('fsPlan')))});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{if($('fs').classList.contains('on'))renderFs()},250));
 const wkStart=k=>shift(k,-((parseKey(k).getDay()+6)%7));
 function nadaWeek(k){const w=wkStart(k);let v='';for(let i=0;i<7;i++){const x=day(shift(w,i)).nada;if(x==='y')return 'y';if(x==='n')v='n'}return v}
 const SZ=[[7,'Magnesium phos.'],[10,'Natrium sulf.'],[5,'Kalium phos.'],[9,'Natrium phos.'],[6,'Kalium sulf.']];
