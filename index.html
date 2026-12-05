@@ -190,6 +190,8 @@ p{margin:0 0 10px;color:#c9c9d3}
 .lbl .pl{display:block;color:#6fd49b;font-size:12px;margin-top:2px}
 .altrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.alt h2+.altrow{border-top:0;padding-top:0}
 .altrow b{display:block;font-size:15px}.altrow span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.altrow.remind{background:#0f2219;border:1px solid #2e8b57;border-radius:12px;padding:10px;margin:4px -2px}.altrow.remind span{color:#6fd49b}
+.nadatop{width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid #2e8b57;background:#0f2219;color:#6fd49b;font-size:15px;line-height:1.4}.nadatop b{color:var(--ink)}
 .altb{display:flex;gap:6px}.altb button{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:14px}
 .altb button.on{border-color:#2e8b57;background:#0f2219;color:#6fd49b}.altb button.off.on{border-color:var(--dim);background:#1c1c22;color:var(--ink)}
 .ai h3{margin:18px 0 6px;font:700 18px/1.3 var(--num);color:var(--ink)}.ai p,.ai li{font-size:15px;line-height:1.5;color:var(--ink);opacity:.92}.ai ul{padding-left:20px;margin:6px 0}.ai .note{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);margin:10px 0}
@@ -351,6 +353,7 @@ nav button.on svg{stroke:var(--red2)}
   <section class="view" id="v-start">
     <div class="daybar"><button id="sPrev" aria-label="Vorheriger Tag">‹</button><div><span id="sLabel"></span><div class="small" id="sSub"></div></div><button id="sNext" aria-label="Nächster Tag">›</button></div>
     <div class="mot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg><p id="motTxt"></p></div>
+    <button class="nadatop" id="nadaTop" hidden></button>
     <button class="sosbtn" id="sosBtn"><span>Craving-Hilfe<small id="sosSub">Akutes Verlangen? Schritt für Schritt hindurch</small></span></button>
     <button class="btn earbtn" id="earBtn">Ohrpunkte drücken (NADA) · Ablenkung</button>
     <div class="sum"><button id="sumDay" style="all:unset;cursor:pointer;text-align:left"><span class="day" id="sumDate"></span><span>Nikotin gesamt</span></button><div><b class="num" id="sumMg">0</b> <span class="num">von 31,25 mg</span></div></div>
@@ -389,7 +392,7 @@ nav button.on svg{stroke:var(--red2)}
     </div>
     <div class="card alt">
       <h2>Dein Wochen-Ritual und Zusätze</h2>
-      <div class="altrow"><div><b>NADA diese Woche</b><span id="nadaSt"></span></div><div class="altb"><button data-alt="nada" data-v="y">Gemacht</button><button data-alt="nada" data-v="n">Nicht</button></div></div>
+      <div class="altrow" id="nadaRow"><div><b>NADA · Mo 15:00–15:30</b><span id="nadaSt"></span></div><div class="altb"><button data-alt="nada" data-v="y">Gemacht</button><button data-alt="nada" data-v="n">Nicht</button></div></div>
       <div class="altrow"><div><b>Schüßler-Salze <small id="salzeSel" style="font-weight:400;color:var(--mute)"></small></b><span id="salzeSt"></span></div><div class="altb"><button data-alt="salze" data-v="y">Genommen</button><button data-alt="salze" data-v="n">Nicht</button></div></div>
       <button class="btn" style="width:100%;margin-top:10px" id="altInfo">Was NADA und Schüßler-Salze können</button>
     </div>
@@ -513,7 +516,7 @@ nav button.on svg{stroke:var(--red2)}
     </div>
     <div class="card">
       <h2>Wochen-Ritual: NADA-Ohrakupunktur</h2>
-      <p style="margin:0 0 8px;font-size:15px">Fester Teil deines Plans: einmal pro Woche hingehen und die NADA-Punkte setzen lassen. Das Ritual gibt Ruhe und Halt, besonders rund um den Rauchstopp.</p>
+      <p style="margin:0 0 8px;font-size:15px">Fester Teil deines Plans: jeden <b>Montag von 15:00 bis 15:30 Uhr</b> hingehen und die NADA-Punkte setzen lassen. Das Ritual gibt Ruhe und Halt, besonders rund um den Rauchstopp.</p>
       <div class="nw" id="nadaWeeks"></div>
       <div class="altrow" style="border-top:0;padding-bottom:0"><div><b>Diese Woche</b><span id="nadaSt2"></span></div><div class="altb"><button data-alt="nada" data-v="y">Gemacht</button><button data-alt="nada" data-v="n">Nicht</button></div></div>
       <p class="small" style="margin:8px 0 0">Nicht geschafft ist kein Problem. Einfach nächste Woche wieder.</p>
@@ -1362,7 +1365,11 @@ function renderAlt(){
   }
   const nw=nadaWeek(today), sz=day(today).salze;
   let nd='';if(nw==='y'){for(let i=0;i<7;i++){const k=shift(wkStart(today),i);if(day(k).nada==='y'){nd=k;break}}}
-  $('nadaSt2').textContent=$('nadaSt').textContent=nw==='y'?'gemacht am '+parseKey(nd).getDate()+'.'+(parseKey(nd).getMonth()+1)+'.':nw==='n'?'diesmal nicht':'fester Plan-Teil, noch offen';
+  const isMo=parseKey(today).getDay()===1, hm=new Date().getHours()*60+new Date().getMinutes();
+  const openTxt=isMo?(hm<900?'heute um 15:00 Uhr':hm<930?'gerade jetzt, bis 15:30':'heute war Termin, kurz bestätigen?'):'nächster Termin: Montag 15:00';
+  $('nadaRow').classList.toggle('remind',isMo&&nw!=='y'&&nw!=='n');
+  $('nadaTop').hidden=!(isMo&&nw!=='y'&&nw!=='n');$('nadaTop').innerHTML='<b>Heute ist NADA-Tag</b> · 15:00–15:30 Uhr. '+(hm<930?'Gönn dir die halbe Stunde Ruhe.':'Warst du dort? Tippen zum Bestätigen.');
+  $('nadaSt2').textContent=$('nadaSt').textContent=nw==='y'?'gemacht am '+parseKey(nd).getDate()+'.'+(parseKey(nd).getMonth()+1)+'.':nw==='n'?'diesmal nicht':openTxt;
   const n7=daysBack(7).filter(k=>day(k).salze==='y').length;
   $('salzeSt').textContent=(sz==='y'?'genommen':sz==='n'?'heute nicht':'noch offen')+(n7?' · '+n7+'/7 Tage':'');
   document.querySelectorAll('[data-alt]').forEach(b=>{const cur=b.dataset.alt==='nada'?nw:sz;b.classList.toggle('on',cur===b.dataset.v);b.classList.toggle('off',b.dataset.v==='n')});
@@ -1372,6 +1379,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(
   d[f]=d[f]===v?'':v;setDay(today,d);buzz();
   if(d[f]==='y')toast(f==='nada'?'NADA diese Woche eingetragen. Schön, dass es dir guttut.':'Schüßler-Salze eingetragen',null)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;const n=+b.dataset.sz,a=szSel().slice(),i=a.indexOf(n);if(i<0)a.push(n);else a.splice(i,1);state.salzeSel=a;save();renderAlt()});
+$('nadaTop').onclick=()=>{const y=$('nadaRow').getBoundingClientRect().top+scrollY-120;scrollTo({top:y,behavior:'smooth'})};
 $('altInfo').onclick=()=>{$('altOv').classList.add('on');$('altOv').scrollTop=0};
 $('altClose').onclick=()=>$('altOv').classList.remove('on');
 const EAR=[
