@@ -199,6 +199,14 @@ p{margin:0 0 10px;color:#c9c9d3}
 .sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
 .sz button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:14px;padding:6px}
 .sz button.on{border-color:#2e8b57;background:#0f2219;color:#6fd49b}.sz button.on::before{content:'✓ '}
+.earbtn{width:100%;margin:-4px 0 12px;border-color:#2e8b57;color:#6fd49b;background:#0f2219}
+.ear{position:fixed;inset:0;z-index:11;background:#000;display:none;flex-direction:column;padding:calc(16px + var(--safe-t)) 20px calc(16px + var(--safe-b));overflow-y:auto}
+.ear.on{display:flex}.ear .in{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;flex:1}
+.ear h3{margin:6px 0 6px;font:700 24px/1.25 var(--num)}.ear p{font-size:16px;line-height:1.5;margin:0 0 10px;color:var(--ink);opacity:.92}
+.ear .where{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--ink)}
+.ear .ring{width:170px;height:170px;margin:14px auto;border-radius:50%;border:2px solid #2e8b57;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,#0f2219,#000 70%);transform:scale(.8);transition:transform 4s ease-in-out}
+.ear .ring b{font:700 44px/1 var(--num);color:#6fd49b}.ear .ring span{font-size:15px;color:var(--ink);margin-top:4px}
+.ear .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:12px}.ear .nav .btn{min-height:56px;font-size:17px}
 .tll{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .tll i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mixchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;position:relative}
@@ -344,6 +352,7 @@ nav button.on svg{stroke:var(--red2)}
     <div class="daybar"><button id="sPrev" aria-label="Vorheriger Tag">‹</button><div><span id="sLabel"></span><div class="small" id="sSub"></div></div><button id="sNext" aria-label="Nächster Tag">›</button></div>
     <div class="mot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg><p id="motTxt"></p></div>
     <button class="sosbtn" id="sosBtn"><span>Craving-Hilfe<small id="sosSub">Akutes Verlangen? Schritt für Schritt hindurch</small></span></button>
+    <button class="btn earbtn" id="earBtn">Ohrpunkte drücken (NADA) · Ablenkung</button>
     <div class="sum"><button id="sumDay" style="all:unset;cursor:pointer;text-align:left"><span class="day" id="sumDate"></span><span>Nikotin gesamt</span></button><div><b class="num" id="sumMg">0</b> <span class="num">von 31,25 mg</span></div></div>
     <div class="grid" id="counters"></div>
     <div class="card" id="briefCard"><h2>Deine Auswertung kurz</h2><div class="brief" id="brief"></div><button class="btn" style="width:100%;margin-top:10px" id="briefMore">Mehr im Verlauf</button></div>
@@ -661,6 +670,11 @@ nav button.on svg{stroke:var(--red2)}
     <p><b>Darauf achten:</b> Die Tabletten enthalten Milchzucker (Laktose) und Weizenstärke. Bei Unverträglichkeit gibt es Globuli ohne beides. Nicht statt Kaugummi oder Pflaster nehmen.</p>
     <div class="note">Ehrlich: Für Schüßler-Salze gibt es keine wissenschaftlich belegte Wirkung, auch nicht beim Rauchstopp. Als kleines Ritual zum Innehalten können sie dir trotzdem guttun. Bei Fragen zu Auswahl und Menge: Apotheke oder Ärztin fragen.</div>
   </div>
+</div>
+<div class="ear" id="ear" role="dialog" aria-modal="true" aria-label="NADA-Ohrpunkte drücken">
+  <div class="sos-top"><div class="dots" id="earDots"></div><button id="earX">Schließen</button></div>
+  <div class="in"><div id="earBody"></div>
+  <div class="nav"><button class="btn" id="earBack">Zurück</button><button class="btn red" id="earNext">Weiter</button></div></div>
 </div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Rückgängig</button></div>
 
@@ -1360,6 +1374,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;const n=+b.dataset.sz,a=szSel().slice(),i=a.indexOf(n);if(i<0)a.push(n);else a.splice(i,1);state.salzeSel=a;save();renderAlt()});
 $('altInfo').onclick=()=>{$('altOv').classList.add('on');$('altOv').scrollTop=0};
 $('altClose').onclick=()=>$('altOv').classList.remove('on');
+const EAR=[
+ {h:'Ohrpunkte drücken',p:'Fünf Punkte wie bei deiner NADA-Behandlung, nur mit den Fingern. Pro Punkt etwa 30 Sekunden, beide Ohren gleichzeitig. Mit der Fingerkuppe oder dem Fingernagel-Rücken sanft drücken oder kleine Kreise machen. Angenehm fest, nie schmerzhaft. Dabei ruhig atmen: 4 Sekunden ein, 6 Sekunden aus.',intro:1},
+ {h:'1 · Sympathikus',w:'Oben im Ohr: Fahre die innere Knorpelleiste nach oben. Wo ihr unterer Ast unter dem äußeren Ohrrand verschwindet, mit der Fingerkuppe unter den Rand drücken.',e:'Soll beruhigen und entspannen.'},
+ {h:'2 · Shen Men',w:'In der kleinen dreieckigen Mulde ganz oben im Ohr, zwischen den zwei Ästen der inneren Leiste, an der oberen Spitze.',e:'Gilt als „Tor des Geistes“: soll Unruhe und Anspannung lösen.'},
+ {h:'3 · Niere',w:'Direkt unter dem unteren Ast der inneren Leiste, am oberen Rand der oberen Ohrmuschel-Mulde.',e:'Soll stärken und Kraft geben.'},
+ {h:'4 · Leber',w:'In der oberen Ohrmuschel-Mulde, im hinteren Teil, nahe an der Leiste, die das Ohr in der Mitte quer teilt.',e:'Soll bei Gereiztheit und Anspannung helfen.'},
+ {h:'5 · Lunge',w:'In der großen unteren Mulde direkt vor dem Gehörgang, rund um die Öffnung.',e:'Hängt in der Ohrakupunktur mit dem Atmen und dem Loslassen zusammen. Hier besonders langsam ausatmen.'},
+ {h:'Gut gemacht.',done:1}];
+let earI=0,earT=0,earS=0,earB=0;
+function earRender(){
+  clearInterval(earT);const st=EAR[earI];
+  $('earDots').innerHTML=EAR.map((_,i)=>'<i class="'+(i<=earI?'on':'')+'"></i>').join('');
+  let h='<h3>'+st.h+'</h3>';
+  if(st.intro)h+='<p>'+st.p+'</p><p class="small">Die genaue Lage zeigt dir am besten deine NADA-Therapeutin. Ungefähr reicht: Das Ohr zu drücken lenkt in jedem Fall ab.</p>';
+  else if(st.done)h+='<p>Du hast dir ein paar Minuten Ruhe gegeben. Ist das Verlangen schwächer geworden? Es kommt in Wellen und geht wieder.</p><p class="small">Wenn es noch stark ist: Craving-Hilfe öffnen oder, wenn der letzte Kaugummi länger her ist, ein Kaugummi nehmen.</p><button class="btn red" id="earSos" style="width:100%;min-height:52px">Zur Craving-Hilfe</button>';
+  else{h+='<div class="where"><b>Wo:</b> '+st.w+'</div><p style="margin-top:10px">'+st.e+'</p><div class="ring" id="earRing"><b class="num" id="earSec">30</b><span id="earTxt">Einatmen</span></div><p class="small" style="text-align:center">Drücken, solange der Kreis läuft. Danach weiter zum nächsten Punkt.</p>';}
+  $('earBody').innerHTML=h;
+  $('earBack').style.visibility=earI&&!st.done?'visible':'hidden';
+  $('earNext').textContent=st.done?'Fertig':st.intro?'Los geht’s':earI===EAR.length-2?'Abschließen':'Nächster Punkt';
+  if(!st.intro&&!st.done){earS=30;earB=0;const r=$('earRing');const tick=()=>{if(!$('earSec'))return;$('earSec').textContent=earS;const ph=earB%10;$('earTxt').textContent=ph<4?'Einatmen':'Ausatmen';r.style.transform=ph<4?'scale(1)':'scale(.8)';if(earS<=0){clearInterval(earT);$('earTxt').textContent='weiter';buzz()}earS--;earB++};tick();earT=setInterval(tick,1000)}
+}
+function earOpen(){earI=0;$('ear').classList.add('on');earRender()}
+function earClose(){clearInterval(earT);$('ear').classList.remove('on')}
+$('earBtn').onclick=earOpen;$('earX').onclick=earClose;
+$('earBack').onclick=()=>{if(earI>0){earI--;earRender()}};
+$('earNext').onclick=()=>{if(earI===EAR.length-1){earClose();return}earI++;earRender()};
+$('earBody').addEventListener('click',e=>{if(e.target.closest('#earSos')){earClose();sosOpen()}});
 /* ---------- Protokoll-Export ---------- */
 let prR=7;
 const MG={c:1.25,g:2.16,s:0.53}, MN={c:'Zigarette',g:'Kaugummi 4 mg',s:'Mundspray (1 Sprühstoß)'};
@@ -1485,7 +1526,7 @@ const SOS=[
  {h:'Ein großes Glas Wasser',p:'Trink es langsam, Schluck für Schluck. Das beschäftigt Mund und Hände und gibt der Welle Zeit.'},
  {h:'60 Sekunden atmen',p:'4 Sekunden ein, 6 Sekunden aus. Starte den Timer und folge dem Kreis.',act:'breath'},
  {h:'Aufstehen und Ort wechseln',p:'Geh in einen anderen Raum, ans Fenster oder ein paar Schritte. Beschäftige die Hände: Gummiband, Stift, Abwasch, Nachricht an jemanden.'},
- {h:'Ohren massieren',p:'Wie bei NADA, nur ohne Nadeln: Ohrmuschel mit Daumen und Zeigefinger von oben nach unten durchkneten, dann in der oberen kleinen Mulde und in der großen Mulde vor dem Gehörgang sanft kreisen. Etwa 1 Minute pro Ohr, ruhig weiteratmen. Das lenkt ab und hilft beim Runterkommen.'},
+ {h:'Ohren massieren',p:'Wie bei NADA, nur ohne Nadeln: Ohrmuschel mit Daumen und Zeigefinger von oben nach unten durchkneten, dann in der oberen kleinen Mulde und in der großen Mulde vor dem Gehörgang sanft kreisen. Etwa 1 Minute pro Ohr, ruhig weiteratmen. Das lenkt ab und hilft beim Runterkommen.',act:'ear'},
  {h:'Eine Minute beobachten',p:'Spür hin: Ist das Verlangen schwächer als am Anfang? Es kommt und geht. Jede Welle, die du ohne Zigarette überstehst, macht die nächste leichter.'},
  {h:'Geschafft.',done:true}
 ];
@@ -1503,6 +1544,7 @@ function sosRender(){
   }else{
     h='<div class="sos-n">'+(sosI+1)+'</div><h3>'+st.h+'</h3><p>'+st.p+'</p>';
     if(st.act==='nrt')h+='<div class="sos-row"><button class="btn red" data-sosadd="gum4mg">Kaugummi +1</button><button class="btn red" data-sosadd="spray">Mundspray +1</button></div><p class="small" id="sosAdded"></p>';
+    if(st.act==='ear')h+='<button class="btn" id="sosEar" style="width:100%;min-height:52px;border-color:#2e8b57;color:#6fd49b;background:#0f2219">Geführt: die 5 NADA-Punkte</button>';
     if(st.act==='breath')h+='<div class="mini-breath" id="mb"><b class="num" id="mbS">60</b><span id="mbT">bereit</span></div><button class="btn red" id="mbGo">Timer starten</button>';
   }
   $('sosBody').innerHTML=h;
@@ -1520,6 +1562,7 @@ $('sosNext').onclick=()=>{
   sosI++;sosRender();
 };
 $('sosBody').addEventListener('click',e=>{
+  if(e.target.closest('#sosEar')){sosClose();earOpen();return}
   const a=e.target.closest('[data-sosadd]');
   if(a){const h=sprayHint(a.dataset.sosadd);change(today,a.dataset.sosadd,1,false);$('sosAdded').textContent=(a.dataset.sosadd==='spray'?'Mundspray':'Kaugummi')+' für heute eingetragen. '+h}
   if(e.target.closest('#mbGo')){
