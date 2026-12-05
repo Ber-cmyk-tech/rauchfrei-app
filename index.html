@@ -188,6 +188,17 @@ p{margin:0 0 10px;color:#c9c9d3}
 .fsbox .hm{grid-template-columns:34px repeat(8,minmax(0,1fr));gap:5px;font-size:13px}.fsbox .hm i{height:48px;font-size:15px}.fsbox .hm .dl{line-height:48px}
 .brief{display:grid;gap:6px;font-size:15px}.brief div{display:grid;grid-template-columns:96px 1fr;gap:8px}.brief span{color:var(--mute);font-size:14px}
 .lbl .pl{display:block;color:#6fd49b;font-size:12px;margin-top:2px}
+.altrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.alt h2+.altrow{border-top:0;padding-top:0}
+.altrow b{display:block;font-size:15px}.altrow span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.altb{display:flex;gap:6px}.altb button{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:14px}
+.altb button.on{border-color:#2e8b57;background:#0f2219;color:#6fd49b}.altb button.off.on{border-color:var(--dim);background:#1c1c22;color:var(--ink)}
+.ai h3{margin:18px 0 6px;font:700 18px/1.3 var(--num);color:var(--ink)}.ai p,.ai li{font-size:15px;line-height:1.5;color:var(--ink);opacity:.92}.ai ul{padding-left:20px;margin:6px 0}.ai .note{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);margin:10px 0}
+.nw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.nw div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;color:var(--mute)}
+.nw div b{display:block;font-size:16px;color:var(--dim)}.nw .y b{color:#6fd49b}.nw .y{border-color:#2e8b57}.nw .n b{color:var(--mute)}.nw .cur{outline:2px solid var(--red2)}
+.sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.sz button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:14px;padding:6px}
+.sz button.on{border-color:#2e8b57;background:#0f2219;color:#6fd49b}.sz button.on::before{content:'✓ '}
 .tll{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .tll i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mixchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;position:relative}
@@ -367,6 +378,12 @@ nav button.on svg{stroke:var(--red2)}
       <div class="tll"><span><i style="background:var(--red2)"></i>aus Ersatz</span><span><i style="background:#4a4a55"></i>aus Zigaretten</span><span><i style="background:#6fd49b;height:2px;width:14px"></i>Hilfslinie ca. 20 mg, kein Grenzwert</span><span>Zahl oben: Ersatz-Anteil</span></div>
       <button class="btn zbtn" id="zOpen">Grafik groß ansehen</button>
     </div>
+    <div class="card alt">
+      <h2>Dein Wochen-Ritual und Zusätze</h2>
+      <div class="altrow"><div><b>NADA diese Woche</b><span id="nadaSt"></span></div><div class="altb"><button data-alt="nada" data-v="y">Gemacht</button><button data-alt="nada" data-v="n">Nicht</button></div></div>
+      <div class="altrow"><div><b>Schüßler-Salze <small id="salzeSel" style="font-weight:400;color:var(--mute)"></small></b><span id="salzeSt"></span></div><div class="altb"><button data-alt="salze" data-v="y">Genommen</button><button data-alt="salze" data-v="n">Nicht</button></div></div>
+      <button class="btn" style="width:100%;margin-top:10px" id="altInfo">Was NADA und Schüßler-Salze können</button>
+    </div>
     <div class="card hero">
       <div class="ring">
         <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="bar" id="ring" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"/></svg>
@@ -484,6 +501,13 @@ nav button.on svg{stroke:var(--red2)}
       <div class="fig" id="planFig" style="height:290px" data-zoom="plan" role="button" aria-label="Grafik vergrößern"></div>
       <div class="legend"><span><i></i>Zigaretten-Ziel</span><span><i style="background:#6fd49b"></i>Kaugummi nach Bedarf: bis Rauchstopp üblich 8–10, dann schrittweise weniger (Kreise: deine)</span><span><i class="dot"></i>Deine Zigaretten</span><span><i class="now"></i>Heute</span></div>
       <p class="small" id="planFigNote" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Wochen-Ritual: NADA-Ohrakupunktur</h2>
+      <p style="margin:0 0 8px;font-size:15px">Fester Teil deines Plans: einmal pro Woche hingehen und die NADA-Punkte setzen lassen. Das Ritual gibt Ruhe und Halt, besonders rund um den Rauchstopp.</p>
+      <div class="nw" id="nadaWeeks"></div>
+      <div class="altrow" style="border-top:0;padding-bottom:0"><div><b>Diese Woche</b><span id="nadaSt2"></span></div><div class="altb"><button data-alt="nada" data-v="y">Gemacht</button><button data-alt="nada" data-v="n">Nicht</button></div></div>
+      <p class="small" style="margin:8px 0 0">Nicht geschafft ist kein Problem. Einfach nächste Woche wieder.</p>
     </div>
     <div class="card">
       <h2>Ausschleichen Schritt für Schritt</h2>
@@ -609,6 +633,35 @@ nav button.on svg{stroke:var(--red2)}
   <div class="ztop"><h2 id="fsTitle"></h2><button id="fsClose">Schließen</button></div>
   <div class="fsbox" id="fsBox"></div>
 </div>
+<div class="zoom" id="altOv" role="dialog" aria-modal="true" aria-label="NADA und Schüßler-Salze">
+  <div class="ztop"><h2>Zusätze zum Entspannen</h2><button id="altClose">Schließen</button></div>
+  <div class="zin ai">
+    <p>NADA ist ein fester Teil deines Plans: einmal pro Woche als Ritual. Ohrmassage und Schüßler-Salze sind kleine Zusätze zum Entspannen und Ablenken. Der Kern bleibt: Zigaretten weniger, Nikotinersatz nach Plan.</p>
+    <h3>NADA-Ohrakupunktur</h3>
+    <p>NADA ist ein festes Ohrakupunktur-Programm aus der Suchtbehandlung (entwickelt in den 1970er-Jahren in New York). Pro Ohr werden fünf feine Nadeln an immer gleichen Punkten gesetzt: Sympathikus, Shen Men, Niere, Leber und Lunge. Man sitzt dann etwa 30 bis 45 Minuten in Ruhe, oft in einer Gruppe.</p>
+    <p>Viele erleben die Sitzung als beruhigend: weniger innere Unruhe, besserer Schlaf, mehr Gelassenheit. Du hast diese Woche selbst gemerkt, dass du entspannter bist. Das ist ein guter Grund, dabei zu bleiben.</p>
+    <div class="note">Studienlage, ehrlich: Eine große Cochrane-Übersicht (2014) fand Hinweise auf kurzfristige Effekte von Ohrakupunktur, aber keinen sicheren Beleg, dass sie langfristig beim Rauchstopp hilft. Sie gilt als sicher, wenn sie fachgerecht gemacht wird. Sie ersetzt den Nikotinersatz nicht, kann ihn aber gut ergänzen.</div>
+    <h3>Ohren massieren gegen Verlangen</h3>
+    <p>Ohne Nadeln kannst du die Ohren selbst sanft drücken, als Ablenkung und zum Runterkommen:</p>
+    <ul><li>Ohrmuschel mit Daumen und Zeigefinger von oben nach unten durchkneten, etwa 1 Minute pro Ohr.</li><li>Mit der Fingerkuppe in die obere kleine Mulde des Ohrs (dort liegt Shen Men) sanft kreisen, 30 Sekunden.</li><li>Dann in die große Mulde direkt vor dem Gehörgang (Lungenpunkt), 30 Sekunden.</li><li>Ruhig weiteratmen: 4 Sekunden ein, 6 Sekunden aus. Sanft drücken, nicht schmerzhaft.</li></ul>
+    <div class="note">Für Akupressur gibt es nur wenige Belege. Als kurze Ablenkung, bis die Welle vorbei ist, kann es trotzdem helfen.</div>
+    <h3>Schüßler-Salze</h3>
+    <p>Schüßler-Salze sind stark verdünnte Mineralsalze (meist D6, Nr. 3 und 11 oft D12), benannt nach dem Arzt Wilhelm Schüßler (1821–1898). Schüßler selbst hat nichts zum Rauchstopp geschrieben. Was hier steht, sind die üblichen Anwendungen aus Apotheken-Fachinfos und Ratgebern.</p>
+    <h3 style="font-size:16px">Deine Salze (antippen zum Auswählen)</h3>
+    <div class="sz" id="szSel"></div>
+    <ul>
+      <li><b>Nr. 7 Magnesium phosphoricum</b> (nimmst du schon): bei innerer Unruhe, Anspannung, Krämpfen. Als „heiße 7“ werden oft 10 Tabletten in heißem Wasser aufgelöst und schluckweise getrunken, zum Beispiel abends zum Entspannen.</li>
+      <li><b>Nr. 10 Natrium sulfuricum</b> (nimmst du schon): wird zur „Ausleitung“ über Niere und Blase genannt.</li>
+      <li><b>Nr. 5 Kalium phosphoricum</b> (Vorschlag): für Nerven und Psyche, soll das Durchhalten erleichtern, bei Erschöpfung und Nervosität.</li>
+      <li><b>Nr. 9 Natrium phosphoricum</b> (Vorschlag): bei Heißhunger, vor allem auf Süßes, und für den Säure-Basen-Haushalt. In Apotheken-Ratgebern als Kur Nr. 5 + 9 + 10 zusammen genannt.</li>
+      <li><b>Nr. 6 Kalium sulfuricum</b> (optional): wird für Stoffwechsel und Leber genannt.</li>
+    </ul>
+    <p><b>Mein Vorschlag:</b> zu deinen Nr. 7 und Nr. 10 noch Nr. 5 und Nr. 9 dazunehmen. Nr. 6 nur, wenn du magst.</p>
+    <p><b>So nehmen:</b> laut Hersteller (DHU) für Erwachsene je Salz 3-mal täglich 1 Tablette im Mund zergehen lassen, eine halbe Stunde vor oder nach dem Essen. Apotheken-Ratgeber nennen bei einer Kur auch: drei Salze über den Tag verteilt, morgens, mittags und abends je 2 Tabletten, für 6 bis 8 Wochen. Mehr nur so, wie es in der Packungsbeilage steht.</p>
+    <p><b>Darauf achten:</b> Die Tabletten enthalten Milchzucker (Laktose) und Weizenstärke. Bei Unverträglichkeit gibt es Globuli ohne beides. Nicht statt Kaugummi oder Pflaster nehmen.</p>
+    <div class="note">Ehrlich: Für Schüßler-Salze gibt es keine wissenschaftlich belegte Wirkung, auch nicht beim Rauchstopp. Als kleines Ritual zum Innehalten können sie dir trotzdem guttun. Bei Fragen zu Auswahl und Menge: Apotheke oder Ärztin fragen.</div>
+  </div>
+</div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Rückgängig</button></div>
 
 <script>
@@ -675,6 +728,7 @@ function merge(...srcs){
     for(const k in s.days){ out.days[k]=norm(pick(out.days[k],s.days[k])) }
     if(s.planStart&&!out.planStart)out.planStart=s.planStart;
     if(s.quitDate&&!out.quitDate)out.quitDate=s.quitDate;
+    if(Array.isArray(s.salzeSel)&&!out.salzeSel)out.salzeSel=s.salzeSel.filter(n=>[5,6,7,9,10].includes(n));
     if(s.earned)for(const k in s.earned)out.earned[k]=[...new Set([...(out.earned[k]||[]),...(Array.isArray(s.earned[k])?s.earned[k]:[])])]; // Geschenke gehen nie verloren
     if(s.miles)for(const k in s.miles)if(!out.miles[k])out.miles[k]=s.miles[k];
   }
@@ -683,7 +737,7 @@ function merge(...srcs){
 function norm(d){const b=blank();d=d||{};
   if(d.gum4mg==null&&d.gum!=null)d.gum4mg=d.gum; if(d.patch21mg==null&&d.patch!=null)d.patch21mg=d.patch; // Format der Vorschau-Version
   for(const i of ITEMS)b[i.k]=Math.max(0,Math.floor(+d[i.k]||0));
-  b.patch21mg=b.cigarettes>0?0:Math.min(1,b.patch21mg);b.userEdited=!!d.userEdited;b.cravings=Math.max(0,Math.floor(+d.cravings||0));b.updatedAt=typeof d.updatedAt==='number'?new Date(d.updatedAt).toISOString():(d.updatedAt||'');for(const t of ['cigTimes','gumTimes','sprayTimes'])b[t]=Array.isArray(d[t])?d[t].filter(Number.isFinite).slice(-80):[];b.trig=Array.isArray(d.trig)?d.trig.filter(x=>x&&'cgs'.includes(x.k)&&x.k.length===1&&Array.isArray(x.g)).map(x=>({t:Number.isFinite(x.t)?x.t:0,k:x.k,g:x.g.filter(id=>TRIG.some(tr=>tr.id===id))})).filter(x=>x.g.length).slice(-200):[];return b}
+  b.patch21mg=b.cigarettes>0?0:Math.min(1,b.patch21mg);b.userEdited=!!d.userEdited;b.cravings=Math.max(0,Math.floor(+d.cravings||0));b.updatedAt=typeof d.updatedAt==='number'?new Date(d.updatedAt).toISOString():(d.updatedAt||'');for(const t of ['cigTimes','gumTimes','sprayTimes'])b[t]=Array.isArray(d[t])?d[t].filter(Number.isFinite).slice(-80):[];b.trig=Array.isArray(d.trig)?d.trig.filter(x=>x&&'cgs'.includes(x.k)&&x.k.length===1&&Array.isArray(x.g)).map(x=>({t:Number.isFinite(x.t)?x.t:0,k:x.k,g:x.g.filter(id=>TRIG.some(tr=>tr.id===id))})).filter(x=>x.g.length).slice(-200):[];b.nada=d.nada==='y'||d.nada==='n'?d.nada:'';b.salze=d.salze==='y'||d.salze==='n'?d.salze:'';return b}
 function save(){
   state.activeDate=today;
   const json=JSON.stringify(state); let ls=false, wn=false;
@@ -1149,7 +1203,7 @@ function renderTrig(){
     h+='<div class="tll"><span><i style="background:#4a4a55"></i>Zigarette</span><span><i style="background:var(--red2)"></i>mit Ersatz abgefangen</span></div>';
   }
   $('trigList').innerHTML=h;
-  renderStats();renderFocus();renderReport();renderProto();renderBrief();
+  renderStats();renderFocus();renderReport();renderProto();renderBrief();renderAlt();
 }
 /* ---------- Trigger-Statistik, Fokus, Wochenbericht ---------- */
 let stN=7, stM='c';
@@ -1251,6 +1305,7 @@ function reportLines(){
   const bl=new Array(8).fill(0);A.forEach(k=>day(k).cigTimes.forEach(t=>{const dt=new Date(t);if(keyOf(dt)===k)bl[Math.floor(dt.getHours()/3)]++}));
   const bm=Math.max(...bl);if(bm>=2){const j=bl.indexOf(bm);L.push('Meiste Zigaretten zwischen '+(j*3)+' und '+(j*3+3)+' Uhr ('+bm+').')}
   const f=focusSit();L.push(f?'Fokus nächste Woche: '+sitName(f.S)+'. '+focusSteps(f.S)[0].split('. ')[0]+'.':'Fokus nächste Woche: Momente weiter beobachten, die Auswertung wird mit mehr Einträgen genauer.');
+  {const sz=A.filter(k=>day(k).salze==='y').length,nw=nadaWeek(A[6]);if(sz||nw)L.push('Wochen-Ritual NADA: diese Woche '+(nw==='y'?'gemacht':nw==='n'?'nicht gemacht':'nicht eingetragen')+(sz?' · Schüßler-Salze an '+sz+' von 7 Tagen':'')+'.')}
   L.push('Plan: Rauchstopp '+fmtDay(state.quitDate)+', danach Pflaster 21 → 14 → 7 mg, Kaugummi bzw. Mundspray nach Bedarf.');
   return L;
 }
@@ -1279,6 +1334,32 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if
 $('fsBox').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m&&fsKind==='heat'){stM=m.dataset.m;renderStats();renderFs()}});
 $('fsClose').onclick=()=>$('fs').classList.remove('on');
 window.addEventListener('resize',()=>{if($('fs').classList.contains('on')&&fsKind==='plan')drawPlan($('fsPlan'))});
+const wkStart=k=>shift(k,-((parseKey(k).getDay()+6)%7));
+function nadaWeek(k){const w=wkStart(k);let v='';for(let i=0;i<7;i++){const x=day(shift(w,i)).nada;if(x==='y')return 'y';if(x==='n')v='n'}return v}
+const SZ=[[7,'Magnesium phos.'],[10,'Natrium sulf.'],[5,'Kalium phos.'],[9,'Natrium phos.'],[6,'Kalium sulf.']];
+const szSel=()=>Array.isArray(state.salzeSel)?state.salzeSel:[7,10];
+function renderAlt(){
+  $('salzeSel').textContent='(Nr. '+szSel().slice().sort((a,b)=>a-b).join(', ')+')';
+  $('szSel').innerHTML=SZ.map(([n,t])=>'<button data-sz="'+n+'" class="'+(szSel().includes(n)?'on':'')+'">Nr. '+n+'<br><small style="font-weight:400">'+t+'</small></button>').join('');
+  { // NADA-Wochen im Plan
+    const cw=wkStart(today), st=state.planStart?wkStart(state.planStart):cw, ws=[];
+    let w0=shift(cw,-21);if(w0<st)w0=st;for(let i=0;i<6;i++)ws.push(shift(w0,i*7));
+    $('nadaWeeks').innerHTML=ws.map(w=>{const v=nadaWeek(w);return '<div class="'+v+(w===cw?' cur':'')+'"><b>'+(v==='y'?'✓':v==='n'?'–':w>cw?'·':'○')+'</b>'+parseKey(w).getDate()+'.'+(parseKey(w).getMonth()+1)+'.</div>'}).join('');
+  }
+  const nw=nadaWeek(today), sz=day(today).salze;
+  let nd='';if(nw==='y'){for(let i=0;i<7;i++){const k=shift(wkStart(today),i);if(day(k).nada==='y'){nd=k;break}}}
+  $('nadaSt2').textContent=$('nadaSt').textContent=nw==='y'?'gemacht am '+parseKey(nd).getDate()+'.'+(parseKey(nd).getMonth()+1)+'.':nw==='n'?'diesmal nicht':'fester Plan-Teil, noch offen';
+  const n7=daysBack(7).filter(k=>day(k).salze==='y').length;
+  $('salzeSt').textContent=(sz==='y'?'genommen':sz==='n'?'heute nicht':'noch offen')+(n7?' · '+n7+'/7 Tage':'');
+  document.querySelectorAll('[data-alt]').forEach(b=>{const cur=b.dataset.alt==='nada'?nw:sz;b.classList.toggle('on',cur===b.dataset.v);b.classList.toggle('off',b.dataset.v==='n')});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(!b)return;const f=b.dataset.alt,v=b.dataset.v,d=JSON.parse(JSON.stringify(day(today)));
+  if(f==='nada'){const w=wkStart(today);for(let i=0;i<7;i++){const k=shift(w,i);if(k!==today&&day(k).nada&&state.days[k]){state.days[k].nada=''}}}
+  d[f]=d[f]===v?'':v;setDay(today,d);buzz();
+  if(d[f]==='y')toast(f==='nada'?'NADA diese Woche eingetragen. Schön, dass es dir guttut.':'Schüßler-Salze eingetragen',null)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;const n=+b.dataset.sz,a=szSel().slice(),i=a.indexOf(n);if(i<0)a.push(n);else a.splice(i,1);state.salzeSel=a;save();renderAlt()});
+$('altInfo').onclick=()=>{$('altOv').classList.add('on');$('altOv').scrollTop=0};
+$('altClose').onclick=()=>$('altOv').classList.remove('on');
 /* ---------- Protokoll-Export ---------- */
 let prR=7;
 const MG={c:1.25,g:2.16,s:0.53}, MN={c:'Zigarette',g:'Kaugummi 4 mg',s:'Mundspray (1 Sprühstoß)'};
@@ -1300,6 +1381,8 @@ function protoRows(){
         ausl:g.map(tName).join(', '),art:g.length?(g.some(id=>TRIG.find(t=>t.id===id).my)?'Mein Moment':'Allgemein'):'',
         sit:g.length?g.map(id=>tName(id)+(blk?' '+blk:'')).join(', '):'',stm:g.length?g.map(id=>sitSt[id+'|'+blk]||'').filter(Boolean).join(', '):'',plan});
     });
+    if(d.nada==='y')rows.push({k,wd:parseKey(k).toLocaleDateString('de-AT',{weekday:'short'}).replace('.',''),zeit:'',blk:'Zusatz',m:'x',mittel:'NADA-Ohrakupunktur',n:1,mg:0,ausl:'',art:'',sit:'',stm:'',plan});
+    if(d.salze==='y')rows.push({k,wd:parseKey(k).toLocaleDateString('de-AT',{weekday:'short'}).replace('.',''),zeit:'',blk:'Zusatz',m:'x',mittel:'Schüßler-Salze Nr. '+szSel().slice().sort((a,b)=>a-b).join('+'),n:1,mg:0,ausl:'',art:'',sit:'',stm:'',plan});
     if(d.patch21mg)rows.push({k,wd:parseKey(k).toLocaleDateString('de-AT',{weekday:'short'}).replace('.',''),zeit:'',blk:'ganzer Tag',m:'p',mittel:'Pflaster 21 mg',n:1,mg:21,ausl:'',art:'',sit:'',stm:'',plan});
   });
   return rows;
@@ -1314,7 +1397,7 @@ function protoText(){
   const R=protoRows(),L=['Protokoll Rauchstopp · '+(prR?'letzte '+prR+' Tage':'alle Tage')+' · erstellt '+fmtDay(today,true),''];
   L.push(...reportLines(),'');
   let cur='';R.forEach(r=>{if(r.k!==cur){cur=r.k;const d=day(r.k);L.push('','== '+fmtDay(r.k,true)+' · '+r.plan+' · gesamt '+mgf(mgOf(d))+' mg ==')}
-    L.push((r.zeit||'--:--')+'  '+(r.n>1?r.n+'× ':'')+r.mittel+' ('+mgf(r.mg)+' mg)'+(r.sit?' · '+r.sit+(r.stm?' ['+r.stm+']':''):'')+(r.zeit?'':' · ohne Uhrzeit erfasst'))});
+    L.push((r.zeit||'--:--')+'  '+(r.n>1?r.n+'× ':'')+r.mittel+' ('+mgf(r.mg)+' mg)'+(r.sit?' · '+r.sit+(r.stm?' ['+r.stm+']':''):'')+(r.zeit||r.m==='x'||r.m==='p'?'':' · ohne Uhrzeit erfasst'))});
   if(!R.length)L.push('Keine Einträge in diesem Zeitraum.');
   L.push('','Hinweis: persönliches Protokoll, keine ärztliche Auswertung.');
   return L.join('\n');
@@ -1402,6 +1485,7 @@ const SOS=[
  {h:'Ein großes Glas Wasser',p:'Trink es langsam, Schluck für Schluck. Das beschäftigt Mund und Hände und gibt der Welle Zeit.'},
  {h:'60 Sekunden atmen',p:'4 Sekunden ein, 6 Sekunden aus. Starte den Timer und folge dem Kreis.',act:'breath'},
  {h:'Aufstehen und Ort wechseln',p:'Geh in einen anderen Raum, ans Fenster oder ein paar Schritte. Beschäftige die Hände: Gummiband, Stift, Abwasch, Nachricht an jemanden.'},
+ {h:'Ohren massieren',p:'Wie bei NADA, nur ohne Nadeln: Ohrmuschel mit Daumen und Zeigefinger von oben nach unten durchkneten, dann in der oberen kleinen Mulde und in der großen Mulde vor dem Gehörgang sanft kreisen. Etwa 1 Minute pro Ohr, ruhig weiteratmen. Das lenkt ab und hilft beim Runterkommen.'},
  {h:'Eine Minute beobachten',p:'Spür hin: Ist das Verlangen schwächer als am Anfang? Es kommt und geht. Jede Welle, die du ohne Zigarette überstehst, macht die nächste leichter.'},
  {h:'Geschafft.',done:true}
 ];
