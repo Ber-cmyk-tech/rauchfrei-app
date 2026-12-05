@@ -1,5 +1,5 @@
 // Rauchfrei – Offline-Speicher. Bei Änderungen an der App VERSION erhöhen.
-const VERSION = 'rauchfrei-v10';
+const VERSION = 'rauchfrei-v11';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Seite selbst: zuerst Netz (immer neueste Version), offline aus dem Speicher
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res;
     }).catch(() => caches.match('./index.html')));
     return;
