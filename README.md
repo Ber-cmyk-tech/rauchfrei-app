@@ -6,3 +6,4 @@ Läuft komplett im Browser, alle Einträge bleiben nur auf dem eigenen Gerät (l
 Installieren: Seite in Chrome oder Samsung Internet öffnen, Menü → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
 
 Hinweis: Keine medizinische Beratung. Hilfe in Österreich: Rauchfrei Telefon 0800 810 013 (kostenlos).
+
