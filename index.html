@@ -202,6 +202,7 @@ p{margin:0 0 10px;color:#c9c9d3}
 .sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
 .sz button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:14px;padding:6px}
 .sz button.on{border-color:#2e8b57;background:#0f2219;color:#6fd49b}.sz button.on::before{content:'✓ '}
+.helprow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-4px 0 12px}.helprow .earbtn{margin:0;min-height:52px}
 .earbtn{width:100%;margin:-4px 0 12px;border-color:#2e8b57;color:#6fd49b;background:#0f2219}
 .ear{position:fixed;inset:0;z-index:11;background:#000;display:none;flex-direction:column;padding:calc(16px + var(--safe-t)) 20px calc(16px + var(--safe-b));overflow-y:auto}
 .ear.on{display:flex}.ear .in{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;flex:1}
@@ -211,6 +212,18 @@ p{margin:0 0 10px;color:#c9c9d3}
 .ear .ring b{font:700 44px/1 var(--num);color:#6fd49b}.ear .ring span{font-size:15px;color:var(--ink);margin-top:4px}
 .ear .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:12px}.ear .nav .btn{min-height:56px;font-size:17px}
 .copy-note{text-align:center;font-size:12px;color:var(--dim);margin:18px 0 6px}
+.rx{z-index:12}
+.rxg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rxg button{aspect-ratio:1/1;min-height:140px;border-radius:18px;border:1px solid var(--line);background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center}
+.rxg button.good{border-color:#2e8b57}
+.rxg svg{width:40px;height:40px;fill:none;stroke:#6fd49b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+.rxg b{font:700 16px/1.2 var(--num)}.rxg span{font-size:13px;color:var(--mute)}
+.rxl button{display:block;width:100%;text-align:left;margin:0 0 10px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.rxl button b{display:block;font:700 17px/1.3 var(--num)}.rxl button span{display:block;font-size:14px;color:var(--mute);margin-top:3px}
+.rxl h4{margin:16px 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.ev{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;margin-top:6px;border:1px solid var(--line);color:var(--mute)}.ev.g{border-color:#2e8b57;color:#6fd49b}
+.rx .ring{width:190px;height:190px;transition-property:transform;transition-timing-function:ease-in-out}
+.rx .ring b{font-size:40px}
 .tll{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .tll i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mixchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;position:relative}
@@ -357,7 +370,7 @@ nav button.on svg{stroke:var(--red2)}
     <div class="mot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg><p id="motTxt"></p></div>
     <button class="nadatop" id="nadaTop" hidden></button>
     <button class="sosbtn" id="sosBtn"><span>Craving-Hilfe<small id="sosSub">Akutes Verlangen? Schritt für Schritt hindurch</small></span></button>
-    <button class="btn earbtn" id="earBtn">Ohrpunkte drücken (NADA) · Ablenkung</button>
+    <div class="helprow"><button class="btn earbtn" id="rxBtn">Atmen &amp; Entspannen</button><button class="btn earbtn" id="earBtn">Ohrpunkte (NADA)</button></div>
     <div class="sum"><button id="sumDay" style="all:unset;cursor:pointer;text-align:left"><span class="day" id="sumDate"></span><span>Nikotin gesamt</span></button><div><b class="num" id="sumMg">0</b> <span class="num">von 31,25 mg</span></div></div>
     <div class="grid" id="counters"></div>
     <div class="card" id="briefCard"><h2>Deine Auswertung kurz</h2><div class="brief" id="brief"></div><button class="btn" style="width:100%;margin-top:10px" id="briefMore">Mehr im Verlauf</button></div>
@@ -681,6 +694,11 @@ nav button.on svg{stroke:var(--red2)}
   <div class="sos-top"><div class="dots" id="earDots"></div><button id="earX">Schließen</button></div>
   <div class="in"><div id="earBody"></div>
   <div class="nav"><button class="btn" id="earBack">Zurück</button><button class="btn red" id="earNext">Weiter</button></div></div>
+</div>
+<div class="ear rx" id="rx" role="dialog" aria-modal="true" aria-label="Atmen und Entspannen">
+  <div class="sos-top"><button id="rxBack" style="visibility:hidden">‹ Übersicht</button><button id="rxX">Schließen</button></div>
+  <div class="in"><div id="rxBody"></div>
+  <div class="nav" id="rxNav"><button class="btn red" id="rxGo" style="grid-column:1/-1">Start</button></div></div>
 </div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Rückgängig</button></div>
 
@@ -1412,6 +1430,56 @@ $('earBtn').onclick=earOpen;$('earX').onclick=earClose;
 $('earBack').onclick=()=>{if(earI>0){earI--;earRender()}};
 $('earNext').onclick=()=>{if(earI===EAR.length-1){earClose();return}earI++;earRender()};
 $('earBody').addEventListener('click',e=>{if(e.target.closest('#earSos')){earClose();sosOpen()}});
+const RX={
+ r46:{n:'Ruhig atmen 4–6',sub:'1 Min · beruhigt',g:'atem',ph:[['Einatmen',4,1],['Ausatmen',6,.62]],r:6,
+   p:'Durch die Nase ein, langsam durch den Mund aus. Das lange Ausatmen beruhigt.',
+   ev:'Ersatzhandlung, empfohlen von DKFZ und Rauchfrei Telefon. Für den Rauchstopp nicht eigens nachgewiesen.'},
+ box:{n:'Quadrat-Atmung',sub:'1 Min · sammelt den Kopf',g:'atem',ph:[['Einatmen',4,1],['Halten',4,1],['Ausatmen',4,.62],['Halten',4,.62]],r:4,
+   p:'Je 4 Sekunden: ein, halten, aus, halten. Wie die vier Seiten eines Quadrats.',
+   ev:'Bewährte Entspannungstechnik. Für den Rauchstopp nicht eigens untersucht.'},
+ a478:{n:'4-7-8-Atmung',sub:'1 Min · zum Runterkommen',g:'atem',ph:[['Einatmen',4,1],['Halten',7,1],['Ausatmen',8,.62]],r:4,
+   p:'4 ein, 7 halten, 8 langsam aus. Höchstens 4 Runden. Bei Schwindel normal weiteratmen.',
+   ev:'Beliebte Beruhigungsübung, Studienlage dünn.'},
+ pmr:{n:'Muskeln lösen',sub:'1 Min · löst Spannung',g:'ent',ph:[['Hände zu Fäusten ballen',5,1],['Lösen und spüren',10,.62],['Schultern hoch zu den Ohren',5,1],['Fallen lassen',10,.62],['Gesicht zusammenkneifen',5,1],['Ganz locker lassen',10,.62]],r:1,
+   p:'Je 5 Sekunden fest anspannen, dann 10 Sekunden lösen und nachspüren.',
+   ev:'Kurzform der progressiven Muskelentspannung. Für den Rauchstopp nicht eigens nachgewiesen.'},
+ walk:{n:'Zügig gehen',sub:'5 Min · senkt Verlangen',g:'bew',ph:[['Zügig gehen',300,1]],r:1,
+   p:'Zügig gehen, Treppen oder 10 Kniebeugen. Etwas außer Atem kommen reicht.',
+   ev:'Kurze Bewegung senkt akutes Verlangen deutlich (Auswertung von 15–17 Studien, Haasova 2013).',good:1},
+ wave:{n:'Welle aussitzen',sub:'10 Min · Timer',g:'bew',ph:[['Die Welle geht vorbei',600,1]],r:1,
+   p:'Eine Rauchattacke dauert höchstens etwa 10 Minuten. Wasser trinken, Hände beschäftigen, Timer laufen lassen.',
+   ev:'Empfehlung des Rauchfrei Telefons.'}};
+const RXI={r46:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',box:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M5 9V5h4"/>',a478:'<path d="M4 16c3-6 5-6 8 0s5 6 8 0"/><path d="M4 9c3-4 5-4 8 0s5 4 8 0"/>',pmr:'<path d="M7 20v-7a2 2 0 0 1 4 0V8a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v3a4 4 0 0 1-4 4z"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v4M7 12l3-4 4 1 2 4"/>',wave:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'};
+let rxCur='',rxT=0,rxRun=false;
+const mmss=n=>n>=60?Math.floor(n/60)+':'+pad(n%60):String(n);
+function rxMenu(){
+  rxStop();rxCur='';$('rxBack').style.visibility='hidden';$('rxNav').style.display='none';
+  const it=k=>'<button data-rx="'+k+'" class="'+(RX[k].good?'good':'')+'"><svg viewBox="0 0 24 24">'+RXI[k]+'</svg><b>'+RX[k].n+'</b><span>'+RX[k].sub+'</span></button>';
+  $('rxBody').innerHTML='<h3>Atmen &amp; Entspannen</h3><p class="small" style="margin:0 0 12px">Tippe an, was gerade passt.</p><div class="rxg">'+['r46','box','a478','pmr','walk','wave'].map(it).join('')+'</div><p class="small" style="margin:12px 0 0">Grün umrandet: gut belegt gegen akutes Verlangen.</p>';
+}
+function rxShow(k){
+  rxStop();rxCur=k;const x=RX[k];$('rxBack').style.visibility='visible';$('rxNav').style.display='';
+  $('rxBody').innerHTML='<h3>'+x.n+'</h3><p>'+x.p+'</p><div class="ring" id="rxRing" style="transition-duration:1s"><b class="num" id="rxSec">'+mmss(x.ph[0][1])+'</b><span id="rxTxt">bereit</span></div><p class="small" id="rxRound" style="text-align:center"></p><p class="small" style="text-align:center;margin-top:6px"><b style="color:'+(x.good?'#6fd49b':'var(--mute)')+'">'+(x.good?'Gut belegt':'Schwächer belegt')+':</b> '+x.ev+'</p>';
+  $('rxGo').textContent='Start';
+}
+function rxStop(){clearInterval(rxT);rxRun=false;if($('rxGo'))$('rxGo').textContent='Start'}
+function rxStart(){
+  const x=RX[rxCur];let pi=0,rd=1,left=x.ph[0][1];rxRun=true;$('rxGo').textContent='Stopp';
+  const show=()=>{const ph=x.ph[pi],r=$('rxRing');$('rxTxt').textContent=ph[0];r.style.transitionDuration=Math.min(ph[1],8)+'s';r.style.transform='scale('+ph[2]+')';$('rxRound').textContent=x.r>1?'Runde '+rd+' von '+x.r:''};
+  $('rxRing').style.transform='scale(.62)';
+  requestAnimationFrame(()=>{show();$('rxSec').textContent=mmss(left)});
+  rxT=setInterval(()=>{if(!$('rxSec')){rxStop();return}left--;
+    if(left<=0){pi++;if(pi>=x.ph.length){pi=0;rd++}
+      if(rd>x.r){rxStop();$('rxTxt').textContent='Geschafft';$('rxSec').textContent='✓';$('rxRing').style.transform='scale(.8)';$('rxRound').textContent='Gut gemacht. Wie fühlt sich das Verlangen jetzt an?';buzz();return}
+      left=x.ph[pi][1];show();buzz()}
+    $('rxSec').textContent=mmss(left)},1000);
+}
+function rxOpen(k){$('rx').classList.add('on');if(k)rxShow(k);else rxMenu()}
+$('rxBtn').onclick=()=>rxOpen();
+$('rxX').onclick=()=>{rxStop();$('rx').classList.remove('on')};
+$('rxBack').onclick=rxMenu;
+$('rxGo').onclick=()=>{if(rxRun){rxStop();$('rxTxt').textContent='angehalten'}else rxStart()};
+$('rxBody').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(b)rxShow(b.dataset.rx)});
 /* ---------- Protokoll-Export ---------- */
 let prR=7;
 const MG={c:1.25,g:2.16,s:0.53}, MN={c:'Zigarette',g:'Kaugummi 4 mg',s:'Mundspray (1 Sprühstoß)'};
@@ -1532,11 +1600,11 @@ $('file').onchange=e=>{
 
 /* Craving-Hilfe */
 const SOS=[
- {h:'Stopp. Es ist nur eine Welle.',p:'Das Verlangen steigt an, erreicht einen Gipfel und flaut wieder ab. Meist dauert das nur 3 bis 5 Minuten. Du musst jetzt nichts entscheiden. Du hast schon viele Wellen überstanden, diese schaffst du auch.'},
+ {h:'Stopp. Es ist nur eine Welle.',p:'Das Verlangen steigt an, erreicht einen Gipfel und flaut wieder ab. Meist dauert das nur ein paar Minuten, höchstens etwa 10. Du musst jetzt nichts entscheiden. Du hast schon viele Wellen überstanden, diese schaffst du auch.',act:'wave'},
  {h:'Nikotin ohne Rauch',p:'Ist dein letzter Kaugummi schon etwa eine Stunde her? Dann nimm jetzt einen. Mundspray nur bei plötzlicher starker Lust und nicht, solange ein Kaugummi im Mund ist. Beim Sprühen nicht essen oder trinken. Tipp an, was du nimmst, dann wird es eingetragen.',act:'nrt'},
  {h:'Ein großes Glas Wasser',p:'Trink es langsam, Schluck für Schluck. Das beschäftigt Mund und Hände und gibt der Welle Zeit.'},
  {h:'60 Sekunden atmen',p:'4 Sekunden ein, 6 Sekunden aus. Starte den Timer und folge dem Kreis.',act:'breath'},
- {h:'Aufstehen und Ort wechseln',p:'Geh in einen anderen Raum, ans Fenster oder ein paar Schritte. Beschäftige die Hände: Gummiband, Stift, Abwasch, Nachricht an jemanden.'},
+ {h:'Bewegen: 5 Minuten zügig gehen',p:'Steh auf und geh zügig, ein paar Treppen oder 10 Kniebeugen. Kurze Bewegung senkt das Verlangen nachweislich. Danach die Hände beschäftigen: Gummiband, Stift, Abwasch, Nachricht an jemanden.',act:'walk'},
  {h:'Ohren massieren',p:'Wie bei NADA, nur ohne Nadeln: Ohrmuschel mit Daumen und Zeigefinger von oben nach unten durchkneten, dann in der oberen kleinen Mulde und in der großen Mulde vor dem Gehörgang sanft kreisen. Etwa 1 Minute pro Ohr, ruhig weiteratmen. Das lenkt ab und hilft beim Runterkommen.',act:'ear'},
  {h:'Eine Minute beobachten',p:'Spür hin: Ist das Verlangen schwächer als am Anfang? Es kommt und geht. Jede Welle, die du ohne Zigarette überstehst, macht die nächste leichter.'},
  {h:'Geschafft.',done:true}
@@ -1555,7 +1623,10 @@ function sosRender(){
   }else{
     h='<div class="sos-n">'+(sosI+1)+'</div><h3>'+st.h+'</h3><p>'+st.p+'</p>';
     if(st.act==='nrt')h+='<div class="sos-row"><button class="btn red" data-sosadd="gum4mg">Kaugummi +1</button><button class="btn red" data-sosadd="spray">Mundspray +1</button></div><p class="small" id="sosAdded"></p>';
+    if(st.act==='wave')h+='<button class="btn" data-sosrx="wave" style="width:100%;min-height:52px">10-Minuten-Timer starten</button>';
+    if(st.act==='walk')h+='<button class="btn red" data-sosrx="walk" style="width:100%;min-height:52px">5-Minuten-Timer starten</button>';
     if(st.act==='ear')h+='<button class="btn" id="sosEar" style="width:100%;min-height:52px;border-color:#2e8b57;color:#6fd49b;background:#0f2219">Geführt: die 5 NADA-Punkte</button>';
+    if(st.act==='breath')h+='<button class="btn" data-sosrx="" style="width:100%;margin-bottom:10px">Andere Atemübung wählen (Box, 4-7-8)</button>';
     if(st.act==='breath')h+='<div class="mini-breath" id="mb"><b class="num" id="mbS">60</b><span id="mbT">bereit</span></div><button class="btn red" id="mbGo">Timer starten</button>';
   }
   $('sosBody').innerHTML=h;
@@ -1574,6 +1645,7 @@ $('sosNext').onclick=()=>{
 };
 $('sosBody').addEventListener('click',e=>{
   if(e.target.closest('#sosEar')){sosClose();earOpen();return}
+  {const r=e.target.closest('[data-sosrx]');if(r){clearInterval(sosT);rxOpen(r.dataset.sosrx||undefined);return}}
   const a=e.target.closest('[data-sosadd]');
   if(a){const h=sprayHint(a.dataset.sosadd);change(today,a.dataset.sosadd,1,false);$('sosAdded').textContent=(a.dataset.sosadd==='spray'?'Mundspray':'Kaugummi')+' für heute eingetragen. '+h}
   if(e.target.closest('#mbGo')){
