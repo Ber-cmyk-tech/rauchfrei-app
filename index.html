@@ -244,6 +244,27 @@ p{margin:0 0 10px;color:#c9c9d3}
 .wlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 2px 0}
 .ifp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ifp button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:14px}.ifp button.on{border-color:#2e8b57;background:#0f2219;color:#6fd49b}
 .ifl{margin-top:8px;font-size:15px;color:#6fd49b}
+.ifbtn{margin-top:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #2e8b57;background:#0f2219;color:#6fd49b;font-size:15px;font-weight:600}
+.zoom#ifc{padding-bottom:calc(8px + var(--safe-b))}
+#ifc .zin{max-width:none;display:flex;flex-direction:column;flex:1;min-height:0}
+.ifq{margin:0 0 4px;font-size:17px;color:var(--mut);text-align:center}.ifq b{color:var(--ink)}
+.cloud{position:relative;flex:1;min-height:260px;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse at 50% 50%,#1d1d25 0%,#121217 55%,#000 100%)}
+.cw{position:absolute;left:50%;top:50%;border:0;background:none;color:#cfcfd8;padding:6px 10px;border-radius:16px;line-height:1.1;font-weight:600;white-space:nowrap;opacity:0;transition:left 1.8s cubic-bezier(.45,0,.25,1),top 1.8s cubic-bezier(.45,0,.25,1),opacity .5s,font-size 1.8s ease}
+.cw.in{opacity:1}
+.cw span{display:inline-block;animation:cwb var(--d,6s) ease-in-out var(--dl,0s) infinite}
+.cw.s1{font-size:16px;color:#8a8a96}.cw.s2{font-size:21px}.cw.s3{font-size:28px;color:#f2f2f5}.cw.s4{font-size:36px;color:#fff}
+.cw.on{color:#6fd49b;background:#0f2219;box-shadow:0 0 0 1px #2e8b57}
+.cloud.done .cw{opacity:.12}.cloud.done .cw span{animation:none}.cloud.done .cw.pick{opacity:1;color:#6fd49b;background:#0f2219;box-shadow:0 0 0 2px #2e8b57}.cloud.done .cw.pick span{animation:cwpick .7s ease-out forwards}
+@keyframes cwb{0%,100%{transform:scale(1)}25%{transform:scale(1.18)}60%{transform:scale(.86)}}
+@keyframes cwpick{50%{transform:scale(1.4)}100%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.cw{transition:none}}
+.ifstart{width:100%;margin-top:10px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #2e8b57;background:radial-gradient(ellipse at 50% 0%,#14281d,#0d0d10 75%);color:#6fd49b;font-size:17px;font-weight:700}.ifstart span{font-size:20px}.ifstart small{font-size:13px;font-weight:400;color:#9a9aa8}
+.iftr{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.iftr::-webkit-scrollbar{display:none}
+.iftr button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:15px;color:#cfcfd8}.iftr button.on{border-color:var(--red2);background:#1a0a0d;color:#fff}.iftr button i{font-style:normal;color:#6fd49b;margin-left:4px}
+#ifcGo{display:flex;gap:8px;margin-top:8px}#ifcGo[hidden]{display:none}#ifcDel[hidden]{display:none}#ifcGo button{flex:1;min-height:52px;border-radius:12px;font-size:16px;font-weight:600}
+.ifhint{font-size:13px;color:var(--mut);text-align:center;margin:6px 0 0}
+#ifcDel{margin:10px auto 0;display:block;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:15px}
+@media (orientation:landscape) and (max-height:520px){.cloud{min-height:0}.cw.s4{font-size:28px}.cw.s3{font-size:23px}.cw.s2{font-size:18px}.cw.s1{font-size:15px}.ifq{font-size:15px;margin:0 0 2px}.ifhint{display:none}#ifcDel{min-height:36px;margin-top:4px}}
 .goalbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:10px 0 6px}.goalbar i{display:block;height:100%;background:linear-gradient(90deg,#2e8b57,#6fd49b)}
 .slip{border-color:#2e8b57}.slip h2{color:#6fd49b}.slip ol{margin:6px 0 0;padding-left:22px;font-size:15px;line-height:1.5}
 .tll{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
@@ -395,6 +416,7 @@ nav button.on svg{stroke:var(--red2)}
     <button class="nadatop" id="nadaTop" hidden></button>
     <button class="sosbtn" id="sosBtn"><span>Craving-Hilfe<small id="sosSub">Akutes Verlangen? Schritt für Schritt hindurch</small></span></button>
     <div class="helprow"><button class="btn earbtn" id="rxBtn">Atmen &amp; Entspannen</button><button class="btn earbtn" id="earBtn">Ohrpunkte (NADA)</button></div>
+    <button class="btn ifstart" id="ifcBtn"><span>☁</span> Wenn-dann-Plan<small id="ifcBtnSub">Was tust du statt der Zigarette?</small></button>
     <div class="sum"><button id="sumDay" style="all:unset;cursor:pointer;text-align:left"><span class="day" id="sumDate"></span><span>Nikotin gesamt</span></button><div><b class="num" id="sumMg">0</b> <span class="num">von 31,25 mg</span></div></div>
     <div class="grid" id="counters"></div>
     <div class="card" id="briefCard"><h2>Deine Auswertung kurz</h2><div class="brief" id="brief"></div><button class="btn" style="width:100%;margin-top:10px" id="briefMore">Mehr im Verlauf</button></div>
@@ -685,6 +707,11 @@ nav button.on svg{stroke:var(--red2)}
     <div class="tg" id="trGrid"></div>
     <div class="tact"><button class="btn" id="trSkip">Überspringen</button><button class="btn red" id="trOk">Fertig</button></div>
   </div>
+</div>
+<div class="zoom" id="ifc" role="dialog" aria-modal="true" aria-label="Wenn-dann-Plan wählen">
+  <div class="ztop"><h2>Wenn-dann-Plan</h2><button id="ifcClose">Schließen</button></div>
+  <div class="zin"><div class="iftr" id="ifcTr" role="group" aria-label="Moment wählen"></div><p class="ifq" id="ifcQ"></p><div class="cloud" id="ifcCloud"></div>
+  <p class="ifhint">Tipp auf das, was dir am ehesten passt. Größere Wörter passen hier oft besonders gut.</p><div id="ifcGo" hidden><button class="btn red" id="ifcGoBtn"></button><button class="btn" id="ifcGoNo">Fertig</button></div><button id="ifcDel" hidden>Plan entfernen</button></div>
 </div>
 <div class="zoom" id="fs" role="dialog" aria-modal="true" aria-label="Grafik groß">
   <div class="ztop"><h2 id="fsTitle"></h2><button id="fsClose">Schließen</button></div>
@@ -1171,7 +1198,7 @@ function renderGifts(){
   const cnt={};for(const k in state.earned)for(const id of state.earned[k])cnt[id]=(cnt[id]||0)+1;
   $('dayTotals').innerHTML=BD.filter(b=>!b.legacy||cnt[b.id]).map(b=>'<div class="bd '+(cnt[b.id]?'got':'')+'"><div class="ic">'+svg(b.ic)+'</div><div><b>'+(cnt[b.id]||0)+'× '+b.n+'</b><span>'+b.d+'</span></div></div>').join('');
 }
-function render(){renderStart();renderNrt();renderHist();renderTrig();renderPlan();drawPlan();renderMix();renderGifts()}
+function render(){renderIfcBtn();renderStart();renderNrt();renderHist();renderTrig();renderPlan();drawPlan();renderMix();renderGifts()}
 
 /* ---------- Tabs ---------- */
 function show(t){
@@ -1251,7 +1278,7 @@ function renderTrig(){
         '<div class="st'+(st>=3?' ok':'')+'">'+head+'</div><div class="dots">'+dots+'</div>'+
         '<div class="small">'+['c','g','s'].filter(k=>e.some(x=>x.k===k)).map(k=>e.filter(x=>x.k===k).length+'× '+MEAN[k]).join(' · ')+'</div>'+
         (st===1&&seen.has(pn=stageAdvice(st,S))?'':(seen.add(pn=stageAdvice(st,S)),'<p class="nx"><b>Empfehlung:</b> '+pn+'</p>'))+
-        (st<4&&!seenIf.has(S.id)?(seenIf.add(S.id),'<div class="ifl">'+(ifThen(S.id)||'Dein Wenn-dann-Plan für '+tr.n+':')+'</div><div class="ifp">'+IFA.map(a=>'<button data-ifp="'+S.id+'|'+a[0]+'" class="'+((state.plans||{})[S.id]===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'):'')+'</div>';
+        (st<4&&!seenIf.has(S.id)?(seenIf.add(S.id),'<div class="ifl">'+(ifThen(S.id)||'Noch kein Wenn-dann-Plan für '+tr.n+'.')+'</div><button class="ifbtn" data-ifc="'+S.id+'">☁ '+(ifThen(S.id)?'Plan ändern':'Plan wählen')+'</button>'):'')+'</div>';
     });
     if(list.length)h+='<div class="tll"><span><i style="background:#4a4a55"></i>Zigarette</span><span><i style="background:var(--red2)"></i>Kaugummi</span><span><i style="background:#ff8a93"></i>Mundspray</span><span>alt → neu, | = neuer Tag</span></div>';
     if(list.length)h+='<p class="small" style="margin:10px 0 0">Stufen je Moment: Beobachten → Ersetzen → Ausschleichen → Abgelöst. Die App leitet sie aus deinen Einträgen ab. Das sind Vorschläge ohne Druck, kein ärztlicher Rat. Dein Weg ist individuell. Feste Wenn-dann-Pläne für Risikosituationen sind ein Kernbaustein der Verhaltenstherapie (S3-Leitlinie, gesundheit.gv.at).</p>';
@@ -1527,7 +1554,56 @@ $('rxX').onclick=()=>{rxStop();$('rx').classList.remove('on')};
 $('rxBack').onclick=rxMenu;
 $('rxGo').onclick=()=>{if(rxRun){rxStop();$('rxTxt').textContent='angehalten'}else rxStart()};
 $('rxBody').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(b)rxShow(b.dataset.rx)});
-const IFA=[['gum','Kaugummi nehmen'],['water','Wasser trinken'],['walk','5 Minuten gehen'],['breath','Atemübung'],['place','Ort wechseln'],['ear','Ohrpunkte drücken'],['hands','Hände beschäftigen'],['call','Jemanden anrufen']];
+const IFA=[['gum','Kaugummi nehmen'],['water','Wasser trinken'],['walk','5 Minuten gehen'],['breath','Atemübung'],['place','Ort wechseln'],['ear','Ohrpunkte drücken'],['hands','Hände beschäftigen'],['call','Jemanden anrufen'],['teeth','Zähne putzen'],['cold','Kaltes Wasser ins Gesicht'],['stretch','Dehnen'],['tea','Tee trinken'],['music','Musik hören']];
+const IFW={gum:'Kaugummi',water:'Wasser trinken',walk:'5 Minuten gehen',breath:'Atmen',place:'Ort wechseln',ear:'Ohrpunkte',hands:'Hände beschäftigen',call:'Jemanden anrufen',teeth:'Zähne putzen',cold:'Kaltes Wasser',stretch:'Dehnen',tea:'Tee',music:'Musik'};
+const IFFIT={stress:['breath','walk','ear','cold'],kaffee:['water','tea','gum','place'],essen:['teeth','walk','gum','stretch'],arbeit:['gum','music','walk'],bus:['water','hands','breath','music'],lw:['hands','walk','call','music'],pause:['place','water','walk','stretch'],alk:['water','hands','gum','place'],ges:['water','hands','place','gum'],tel:['hands','walk','water'],auto:['music','gum','breath'],streit:['breath','walk','cold','place'],sonst:['breath','water','gum','ear']};
+let ifcId='';
+function ifcGuess(){const h=new Date().getHours(),c={};daysBack(14).forEach(k=>(day(k).trig||[]).forEach(x=>{const xh=new Date(x.t).getHours();if(Math.abs(xh-h)<=1)(x.g||[]).forEach(g=>c[g]=(c[g]||0)+1)}));
+  const best=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(best&&TRIG.some(t=>t.id===best))return best;
+  return h>=5&&h<10?'kaffee':(h>=12&&h<14)||(h>=18&&h<20)?'essen':h>=6&&h<9||h>=16&&h<18?'bus':'stress'}
+function ifcOpen(id){id=id||ifcGuess();ifcId=id;$('ifcGo').hidden=true;
+  $('ifcTr').innerHTML=TRIG.map(t=>'<button data-ift="'+t.id+'" class="'+(t.id===id?'on':'')+'">'+t.n+((state.plans||{})[t.id]?'<i>✓</i>':'')+'</button>').join('');
+  requestAnimationFrame(()=>{const o=$('ifcTr').querySelector('.on');o&&o.scrollIntoView({inline:'center',block:'nearest'})});const tr=TRIG.find(t=>t.id===id),pl=state.plans||{},cur=pl[id],fit=IFFIT[id]||[];
+  const pop={};Object.keys(pl).forEach(k=>{if(k!==id)pop[pl[k]]=(pop[pl[k]]||0)+1});
+  const ws=IFA.map(([a])=>{let sc=1;const fi=fit.indexOf(a);if(fi>=0)sc+=fi<2?2:1;if(pop[a])sc+=1;if(a===cur)sc=Math.max(sc,3);return {a,sc:Math.min(sc,4)}});
+    $('ifcQ').innerHTML='Wenn <b>'+tr.n+'</b>, dann …';
+  $('ifcCloud').className='cloud';
+  $('ifcCloud').innerHTML=ws.map((w,i)=>'<button class="cw s'+w.sc+(w.a===cur?' on':'')+'" data-ifw="'+w.a+'" data-sc="'+w.sc+'" style="--d:'+(4.5+(i*7%5)*.7).toFixed(1)+'s;--dl:'+((i*.53)%3).toFixed(2)+'s" aria-label="'+IFA.find(q=>q[0]===w.a)[1]+'"><span>'+IFW[w.a]+'</span></button>').join('');
+  $('ifcDel').hidden=!cur;$('ifc').classList.add('on');$('ifc').scrollTop=0;buzz();
+  clearInterval(ifcT);requestAnimationFrame(()=>{ifcLayout(true);if(!RM())ifcT=setInterval(()=>ifcLayout(false),4200)})}
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ifcT=0;
+function ifcLayout(first){
+  const c=$('ifcCloud');if(!c||c.classList.contains('done')||!$('ifc').classList.contains('on'))return;
+  const W=c.clientWidth,H=c.clientHeight,bs=[...c.querySelectorAll('.cw')];if(!W||!H)return;
+  // Größen leicht wechseln lassen: wichtige bleiben groß, kleine dürfen mal wachsen
+  if(!first&&!RM())bs.forEach(b=>{const sc=+b.dataset.sc,v=Math.max(1,Math.min(4,sc+(Math.random()<.35?(Math.random()<.5?-1:1):0)));b.classList.remove('s1','s2','s3','s4');b.classList.add('s'+v)});
+  const meas=bs.map(b=>{const cs=getComputedStyle(b),fs=parseFloat(cs.fontSize);return {b,w:b.querySelector('span').offsetWidth*(fs/parseFloat(getComputedStyle(b.querySelector('span')).fontSize||fs))+20,h:fs*1.1+12,sc:+[...b.classList].find(x=>/^s\d$/.test(x)).slice(1)}});
+  meas.sort((x,y)=>y.sc-x.sc||Math.random()-.5);
+  const placed=[],pad=6,a0=Math.random()*Math.PI*2,cx=W/2+(Math.random()-.5)*W*.12,cy=H/2+(Math.random()-.5)*H*.12,ax=W/H>1?W/H:1,ay=W/H<1?H/W:1;
+  const hit=(x,y,w,h)=>x<4||y<4||x+w>W-4||y+h>H-4||placed.some(p=>x<p.x+p.w+pad&&x+w+pad>p.x&&y<p.y+p.h+pad&&y+h+pad>p.y);
+  meas.forEach(m=>{let ok=0,x,y;for(let t=0;t<900;t++){const r=3*t*.25,an=a0+t*.25;x=cx+Math.cos(an)*r*ax*.7-m.w/2;y=cy+Math.sin(an)*r*ay*.7-m.h/2;if(!hit(x,y,m.w,m.h)){ok=1;break}}
+    if(!ok){x=Math.random()*Math.max(1,W-m.w);y=Math.random()*Math.max(1,H-m.h)}
+    placed.push({x,y,w:m.w,h:m.h});m.b.style.left=x+'px';m.b.style.top=y+'px'});
+  if(first)bs.forEach((b,i)=>setTimeout(()=>b.classList.add('in'),RM()?0:80*i));
+}
+window.addEventListener('resize',()=>{if($('ifc').classList.contains('on'))ifcLayout(false)});
+const ifcClose=()=>{clearInterval(ifcT);$('ifc').classList.remove('on')};
+$('ifcClose').onclick=ifcClose;$('ifcGoNo').onclick=ifcClose;
+$('ifcBtn').onclick=()=>ifcOpen();
+$('ifcTr').addEventListener('click',e=>{const b=e.target.closest('[data-ift]');if(b)ifcOpen(b.dataset.ift)});
+const IFGO={breath:['Atemübung jetzt starten',()=>rxOpen('r46')],walk:['5 Minuten gehen starten',()=>rxOpen('walk')],stretch:['Muskeln lösen starten',()=>rxOpen('pmr')],ear:['Ohrpunkte jetzt starten',()=>earOpen()],call:['Rauchfrei Telefon anrufen',()=>{location.href='tel:+43800810013'}]};
+$('ifcGoBtn').onclick=()=>{const g=IFGO[(state.plans||{})[ifcId]];ifcClose();g&&g[1]()};
+$('ifcDel').onclick=()=>{state.plans=Object.assign({},state.plans||{});delete state.plans[ifcId];state.plansAt=nowIso();save();renderTrig();ifcClose();toast('Plan entfernt',null)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ifc]');if(b)ifcOpen(b.dataset.ifc)});
+$('ifcCloud').addEventListener('click',e=>{const b=e.target.closest('[data-ifw]');if(!b||$('ifcCloud').classList.contains('done'))return;
+  state.plans=Object.assign({},state.plans||{});state.plans[ifcId]=b.dataset.ifw;state.plansAt=nowIso();save();buzz();
+  clearInterval(ifcT);b.classList.add('pick');$('ifcCloud').classList.add('done');
+  renderTrig();renderIfcBtn();$('ifcTr').querySelectorAll('[data-ift]').forEach(x=>{if(x.dataset.ift===ifcId&&!x.querySelector('i'))x.insertAdjacentHTML('beforeend','<i>✓</i>')});
+  const g=IFGO[b.dataset.ifw];$('ifcQ').innerHTML='<b>'+ifThen(ifcId)+'</b>';
+  if(g){$('ifcGoBtn').textContent=g[0];$('ifcGo').hidden=false;$('ifcDel').hidden=true}
+  else setTimeout(()=>{ifcClose();toast('Dein Plan: '+ifThen(ifcId),null)},RM()?400:1300)});
+function renderIfcBtn(){const n=Object.keys(state.plans||{}).length;$('ifcBtnSub').textContent=n?n+' '+(n===1?'Plan':'Pläne')+' festgelegt · jetzt: '+(TRIG.find(t=>t.id===ifcGuess())||{}).n:'Was tust du statt der Zigarette?'}
 const ifThen=id=>{const a=(state.plans||{})[id];const x=IFA.find(q=>q[0]===a);return x?'Wenn '+TRIG.find(t=>t.id===id).n+', dann '+x[1]+'.':''};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ifp]');if(!b)return;const [id,a]=b.dataset.ifp.split('|');state.plans=Object.assign({},state.plans||{});if(state.plans[id]===a)delete state.plans[id];else state.plans[id]=a;state.plansAt=nowIso();save();renderTrig();buzz()});
 const GW=[['urlaub','Urlaub'],['essen','Essen gehen'],['wellness','Wellness'],['kleid','Kleidung'],['konzert','Konzert/Kino'],['gesch','Geschenk']],GA=[50,100,200,500];
