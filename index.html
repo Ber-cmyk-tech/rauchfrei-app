@@ -224,6 +224,12 @@ p{margin:0 0 10px;color:#c9c9d3}
 .ev{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;margin-top:6px;border:1px solid var(--line);color:var(--mute)}.ev.g{border-color:#2e8b57;color:#6fd49b}
 .rx .ring{width:190px;height:190px;transition-property:transform;transition-timing-function:ease-in-out}
 .rx .ring b{font-size:40px}
+.wrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.wrow button{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font:700 18px var(--num)}.wrow button.on{border-color:var(--red2);background:#2a0c11}
+.wlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 2px 0}
+.ifp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ifp button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:14px}.ifp button.on{border-color:#2e8b57;background:#0f2219;color:#6fd49b}
+.ifl{margin-top:8px;font-size:15px;color:#6fd49b}
+.goalbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:10px 0 6px}.goalbar i{display:block;height:100%;background:linear-gradient(90deg,#2e8b57,#6fd49b)}
+.slip{border-color:#2e8b57}.slip h2{color:#6fd49b}.slip ol{margin:6px 0 0;padding-left:22px;font-size:15px;line-height:1.5}
 .tll{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .tll i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mixchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;position:relative}
@@ -368,6 +374,8 @@ nav button.on svg{stroke:var(--red2)}
   <section class="view" id="v-start">
     <div class="daybar"><button id="sPrev" aria-label="Vorheriger Tag">‹</button><div><span id="sLabel"></span><div class="small" id="sSub"></div></div><button id="sNext" aria-label="Nächster Tag">›</button></div>
     <div class="mot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg><p id="motTxt"></p></div>
+    <div class="card slip" id="slipCard" hidden><h2>Ausrutscher, kein Rückfall</h2><p style="margin:0;font-size:15px">Eine Zigarette macht deinen Weg nicht zunichte. Wichtig ist, was jetzt kommt:</p><ol><li>Die nächste nicht rauchen. Übrige Zigaretten wegwerfen.</li><li>Kurz festhalten, was der Auslöser war (Kreis lange drücken).</li><li>Ab jetzt wieder rauchfrei: Kaugummi bereitlegen, bei Bedarf Craving-Hilfe oder Rauchfrei Telefon.</li></ol><p class="small" style="margin:8px 0 0">„Bleiben Sie immer heute rauchfrei!“ (Rauchfrei Telefon)</p></div>
+    <div class="card" id="counselCard" hidden><h2>Persönliche Begleitung</h2><p style="margin:0 0 10px;font-size:15px">Beratung zusätzlich zum Nikotinersatz bringt laut Leitlinie am meisten. Mach <span id="cnWhen">vor deinem Rauchstopp-Tag</span> einen Termin aus, zum Beispiel mehrere Gespräche mit dem Rauchfrei Telefon (kostenlos).</p><a class="call" href="tel:+43800810013" target="_top" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>Rauchfrei Telefon anrufen</b><em class="num">0800 810 013 · kostenlos</em></span></a><div class="btns" style="margin-top:8px"><button class="btn" id="cnDone">Termin ausgemacht</button><button class="btn" id="cnLater">In 3 Tagen erinnern</button></div><p class="small" style="margin:8px 0 0">Quelle: S3-Leitlinie Tabakabhängigkeit, Empfehlungsgrad A.</p></div>
     <button class="nadatop" id="nadaTop" hidden></button>
     <button class="sosbtn" id="sosBtn"><span>Craving-Hilfe<small id="sosSub">Akutes Verlangen? Schritt für Schritt hindurch</small></span></button>
     <div class="helprow"><button class="btn earbtn" id="rxBtn">Atmen &amp; Entspannen</button><button class="btn earbtn" id="earBtn">Ohrpunkte (NADA)</button></div>
@@ -449,6 +457,10 @@ nav button.on svg{stroke:var(--red2)}
     <div class="card">
       <h2>Gesamt seit Beginn</h2>
       <div class="tot"><div><div class="v num" id="totCig">0</div><div class="k">Zigaretten gespart</div></div><div><div class="v num" id="totEur">0</div><div class="k">Ersparnis brutto</div></div><div><div class="v num" id="totNet">0</div><div class="k">Netto nach Ersatz</div></div></div>
+    </div>
+    <div class="card">
+      <h2>Dein Spar-Ziel</h2>
+      <div id="goalBox"></div>
     </div>
     <div class="card">
       <h2>Zigaretten der letzten 7 Tage</h2>
@@ -653,6 +665,7 @@ nav button.on svg{stroke:var(--red2)}
   <div class="zin" style="display:flex;flex-direction:column;flex:1">
     <h2 style="font:700 22px/1.25 var(--num);color:var(--ink);margin:0">Was war der Auslöser?</h2>
     <p class="small" id="trSub" style="margin:6px 0 0;font-size:15px"></p>
+    <div id="trW"></div>
     <div class="tg" id="trGrid"></div>
     <div class="tact"><button class="btn" id="trSkip">Überspringen</button><button class="btn red" id="trOk">Fertig</button></div>
   </div>
@@ -766,6 +779,9 @@ function merge(...srcs){
     for(const k in s.days){ out.days[k]=norm(pick(out.days[k],s.days[k])) }
     if(s.planStart&&!out.planStart)out.planStart=s.planStart;
     if(s.quitDate&&!out.quitDate)out.quitDate=s.quitDate;
+    if(s.plans&&typeof s.plans==='object'&&(!out.plans||(s.plansAt||'')>(out.plansAt||''))){out.plans=s.plans;out.plansAt=s.plansAt||''}
+    if(s.saveGoal&&!out.saveGoal)out.saveGoal=s.saveGoal;
+    if(s.counsel&&!out.counsel)out.counsel=s.counsel;
     if(Array.isArray(s.salzeSel)&&!out.salzeSel)out.salzeSel=s.salzeSel.filter(n=>[5,6,7,9,10].includes(n));
     if(s.earned)for(const k in s.earned)out.earned[k]=[...new Set([...(out.earned[k]||[]),...(Array.isArray(s.earned[k])?s.earned[k]:[])])]; // Geschenke gehen nie verloren
     if(s.miles)for(const k in s.miles)if(!out.miles[k])out.miles[k]=s.miles[k];
@@ -775,7 +791,7 @@ function merge(...srcs){
 function norm(d){const b=blank();d=d||{};
   if(d.gum4mg==null&&d.gum!=null)d.gum4mg=d.gum; if(d.patch21mg==null&&d.patch!=null)d.patch21mg=d.patch; // Format der Vorschau-Version
   for(const i of ITEMS)b[i.k]=Math.max(0,Math.floor(+d[i.k]||0));
-  b.patch21mg=b.cigarettes>0?0:Math.min(1,b.patch21mg);b.userEdited=!!d.userEdited;b.cravings=Math.max(0,Math.floor(+d.cravings||0));b.updatedAt=typeof d.updatedAt==='number'?new Date(d.updatedAt).toISOString():(d.updatedAt||'');for(const t of ['cigTimes','gumTimes','sprayTimes'])b[t]=Array.isArray(d[t])?d[t].filter(Number.isFinite).slice(-80):[];b.trig=Array.isArray(d.trig)?d.trig.filter(x=>x&&'cgs'.includes(x.k)&&x.k.length===1&&Array.isArray(x.g)).map(x=>({t:Number.isFinite(x.t)?x.t:0,k:x.k,g:x.g.filter(id=>TRIG.some(tr=>tr.id===id))})).filter(x=>x.g.length).slice(-200):[];b.nada=d.nada==='y'||d.nada==='n'?d.nada:'';b.salze=d.salze==='y'||d.salze==='n'?d.salze:'';return b}
+  b.patch21mg=b.cigarettes>0?0:Math.min(1,b.patch21mg);b.userEdited=!!d.userEdited;b.cravings=Math.max(0,Math.floor(+d.cravings||0));b.updatedAt=typeof d.updatedAt==='number'?new Date(d.updatedAt).toISOString():(d.updatedAt||'');for(const t of ['cigTimes','gumTimes','sprayTimes'])b[t]=Array.isArray(d[t])?d[t].filter(Number.isFinite).slice(-80):[];b.trig=Array.isArray(d.trig)?d.trig.filter(x=>x&&'cgs'.includes(x.k)&&x.k.length===1&&Array.isArray(x.g)).map(x=>{const o={t:Number.isFinite(x.t)?x.t:0,k:x.k,g:x.g.filter(id=>TRIG.some(tr=>tr.id===id))};if(x.w>=1&&x.w<=5)o.w=Math.round(x.w);return o}).filter(x=>x.g.length||x.w).slice(-200):[];b.nada=d.nada==='y'||d.nada==='n'?d.nada:'';b.salze=d.salze==='y'||d.salze==='n'?d.salze:'';return b}
 function save(){
   state.activeDate=today;
   const json=JSON.stringify(state); let ls=false, wn=false;
@@ -1169,18 +1185,21 @@ $('counters').addEventListener('pointerdown',e=>{
 $('counters').addEventListener('pointermove',e=>{if(holdT&&holdXY&&Math.hypot(e.clientX-holdXY[0],e.clientY-holdXY[1])>12)cancelHold()});
 $('counters').addEventListener('click',e=>{if(Date.now()-holdFired<900){e.stopImmediatePropagation();e.preventDefault()}},true);
 function openTrig(k,item){
-  trCtx={k,item,t:k===today?Date.now():0,g:[]};
+  trCtx={k,item,t:k===today?Date.now():0,g:[],w:0};
   const it=ITEMS.find(i=>i.k===item);
   $('trSub').textContent=it.n+' +1 ist schon eingetragen'+(trCtx.t?' ('+new Date(trCtx.t).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' Uhr)':'')+'. Mehrere möglich. Ganz freiwillig, du kannst auch einfach überspringen.';
-  drawTrGrid();$('trig').classList.add('on');
+  drawTrGrid();drawTrW();$('trig').classList.add('on');
 }
+function drawTrW(){$('trW').innerHTML=trCtx.item==='cigarettes'?'<div class="tgh" style="margin:12px 2px 6px">Wie wichtig war diese Zigarette?</div><div class="wrow">'+[1,2,3,4,5].map(n=>'<button data-w="'+n+'" class="'+(trCtx.w===n?'on':'')+'">'+n+'</button>').join('')+'</div><div class="wlab"><span>kaum</span><span>sehr</span></div>':''}
+$('trW').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const n=+b.dataset.w;trCtx.w=trCtx.w===n?0:n;buzz();drawTrW()});
 function drawTrGrid(){const bt=t=>'<button data-tr="'+t.id+'" class="'+(trCtx.g.includes(t.id)?'on':'')+'" aria-pressed="'+trCtx.g.includes(t.id)+'">'+t.n+'</button>';
   $('trGrid').innerHTML='<div class="tgh">Meine Momente</div>'+TRIG.filter(t=>t.my).map(bt).join('')+'<div class="tgh">Sonst noch</div>'+TRIG.filter(t=>!t.my).map(bt).join('')}
 function drawTrGridOld(){$('trGrid').innerHTML=TRIG.map(t=>'<button data-tr="'+t.id+'" class="'+(trCtx.g.includes(t.id)?'on':'')+'" aria-pressed="'+trCtx.g.includes(t.id)+'">'+t.n+'</button>').join('')}
 $('trGrid').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b||!trCtx)return;const id=b.dataset.tr,i=trCtx.g.indexOf(id);if(i<0)trCtx.g.push(id);else trCtx.g.splice(i,1);buzz();drawTrGrid()});
 $('trSkip').onclick=()=>{trCtx=null;$('trig').classList.remove('on')};
 $('trOk').onclick=()=>{
-  if(trCtx&&trCtx.g.length){const d=JSON.parse(JSON.stringify(day(trCtx.k)));d.trig=(d.trig||[]).concat([{t:trCtx.t,k:TK[trCtx.item],g:trCtx.g.slice()}]).slice(-200);setDay(trCtx.k,d);toast('Auslöser gespeichert: '+trCtx.g.map(id=>TRIG.find(t=>t.id===id).n).join(', '),null)}
+  if(trCtx&&(trCtx.g.length||trCtx.w)){const d=JSON.parse(JSON.stringify(day(trCtx.k)));const en={t:trCtx.t,k:TK[trCtx.item],g:trCtx.g.slice()};if(trCtx.w)en.w=trCtx.w;d.trig=(d.trig||[]).concat([en]).slice(-200);setDay(trCtx.k,d);
+    const pl=trCtx.g.map(id=>ifThen(id)).filter(Boolean)[0];toast(pl?'Dein Plan: '+pl:'Gespeichert'+(trCtx.g.length?': '+trCtx.g.map(id=>TRIG.find(t=>t.id===id).n).join(', '):''),null)}
   trCtx=null;$('trig').classList.remove('on');
 };
 const BLK=[['nachts',0,5],['morgens',5,11],['mittags',11,14],['nachmittags',14,18],['abends',18,23],['nachts',23,24]];
@@ -1203,7 +1222,7 @@ function renderTrig(){
     const sits={};
     ks.forEach((k,di)=>(day(k).trig||[]).forEach(x=>x.g.forEach(id=>{const b=blkOf(x.t),key=id+'|'+b;(sits[key]||(sits[key]={id,b,e:[]})).e.push({k:x.k,d:k,t:x.t||di})})));
     const list=sitsOf(ks).sort((a,b)=>(stageOf(a)===2?0:1)-(stageOf(b)===2?0:1)||b.c-a.c||b.e.length-a.e.length).slice(0,8);
-    let h='',out=[],seen=new Set(),pn;
+    let h='',out=[],seen=new Set(),seenIf=new Set(),pn;
     if(!list.length)h='<p class="small" style="font-size:15px;margin:0">Hier siehst du bald, in welchen Situationen du die Zigarette schon durch Kaugummi oder Spray ersetzt. Dafür beim Eintragen den Kreis lange drücken und den Auslöser antippen. Die Auswertung wird mit jedem Eintrag besser.</p>';
     list.forEach(S=>{
       const e=S.e, tr=TRIG.find(x=>x.id===S.id), n=e.length, st=stageOf(S);
@@ -1215,10 +1234,11 @@ function renderTrig(){
       h+='<div class="sit"><div class="h"><span>'+tr.n+(S.b?' · '+S.b:'')+'</span><span class="num">'+n+'×</span></div>'+stageBar(st)+
         '<div class="st'+(st>=3?' ok':'')+'">'+head+'</div><div class="dots">'+dots+'</div>'+
         '<div class="small">'+['c','g','s'].filter(k=>e.some(x=>x.k===k)).map(k=>e.filter(x=>x.k===k).length+'× '+MEAN[k]).join(' · ')+'</div>'+
-        (st===1&&seen.has(pn=stageAdvice(st,S))?'':(seen.add(pn=stageAdvice(st,S)),'<p class="nx"><b>Empfehlung:</b> '+pn+'</p>'))+'</div>';
+        (st===1&&seen.has(pn=stageAdvice(st,S))?'':(seen.add(pn=stageAdvice(st,S)),'<p class="nx"><b>Empfehlung:</b> '+pn+'</p>'))+
+        (st<4&&!seenIf.has(S.id)?(seenIf.add(S.id),'<div class="ifl">'+(ifThen(S.id)||'Dein Wenn-dann-Plan für '+tr.n+':')+'</div><div class="ifp">'+IFA.map(a=>'<button data-ifp="'+S.id+'|'+a[0]+'" class="'+((state.plans||{})[S.id]===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'):'')+'</div>';
     });
     if(list.length)h+='<div class="tll"><span><i style="background:#4a4a55"></i>Zigarette</span><span><i style="background:var(--red2)"></i>Kaugummi</span><span><i style="background:#ff8a93"></i>Mundspray</span><span>alt → neu, | = neuer Tag</span></div>';
-    if(list.length)h+='<p class="small" style="margin:10px 0 0">Stufen je Moment: Beobachten → Ersetzen → Ausschleichen → Abgelöst. Die App leitet sie aus deinen Einträgen ab. Das sind Vorschläge ohne Druck, kein ärztlicher Rat. Dein Weg ist individuell.</p>';
+    if(list.length)h+='<p class="small" style="margin:10px 0 0">Stufen je Moment: Beobachten → Ersetzen → Ausschleichen → Abgelöst. Die App leitet sie aus deinen Einträgen ab. Das sind Vorschläge ohne Druck, kein ärztlicher Rat. Dein Weg ist individuell. Feste Wenn-dann-Pläne für Risikosituationen sind ein Kernbaustein der Verhaltenstherapie (S3-Leitlinie, gesundheit.gv.at).</p>';
     $('trigSub').innerHTML=h;
     const end=shift(state.quitDate,PATCH_WEEKS.reduce((a,b)=>a+b,0)*7);
     if($('trigOut'))$('trigOut').innerHTML=out.length?'<p class="small" style="margin:0 0 4px">Laut deinem Plan: Rauchstopp '+fmtDay(state.quitDate)+', danach Pflaster 21 → 14 → 7 mg, Ersatz ausschleichen ab etwa '+fmtDay(end)+'. Diese Situationen solltest du dann im Blick haben:</p>'+out.join(''):
@@ -1300,7 +1320,9 @@ function renderStats(){
   const id=v=>v, pc=v=>v==null?'–':v+' %';
   $('stDev').innerHTML='<div class="dv"><span></span><span class="k">letzte 7 T.</span><span class="k">Woche davor</span>'+
     row('Zigaretten',k=>sum(k,d=>d.cigarettes),id)+row('Kaugummis',k=>sum(k,d=>d.gum4mg),id)+row('Sprühstöße',k=>sum(k,d=>d.spray),id)+
-    row('Nikotin aus Ersatz',share,pc)+row('Auslöser mit Ersatz abgefangen',sub,pc)+'</div>';
+    row('Nikotin aus Ersatz',share,pc)+row('Auslöser mit Ersatz abgefangen',sub,pc)+'</div>'+(()=>{const ws=[];daysBack(14).forEach(k=>(day(k).trig||[]).forEach(x=>{if(x.k==='c'&&x.w)ws.push(x)}));if(!ws.length)return '<p class="small" style="margin:10px 0 0">Tipp: Beim Langdrücken auf die Zigarette kannst du angeben, wie wichtig sie war (1–5). So siehst du, welche am leichtesten wegfallen.</p>';
+      const lo=ws.filter(x=>x.w<=2),cnt={};lo.forEach(x=>x.g.forEach(id=>{const n=sitName({id,b:blkOf(x.t)});cnt[n]=(cnt[n]||0)+1}));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+      return '<p style="margin:12px 0 0;font-size:15px">Wichtigkeit der Zigaretten (14 Tage): im Schnitt <b>'+(ws.reduce((a,x)=>a+x.w,0)/ws.length).toFixed(1).replace('.',',')+'</b> von 5. '+(lo.length?lo.length+(lo.length===1?' war':' waren')+' kaum wichtig (1–2)'+(top.length?', vor allem: '+top.join(', '):'')+'. Die fallen am leichtesten weg.':'Noch keine mit 1–2.')+'</p><p class="small" style="margin:4px 0 0">Idee aus dem Rauchprotokoll des Rauchfrei Telefons.</p>'})();
 }
 $('stRange').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){stN=+b.dataset.n;renderStats()}});
 $('stMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){stM=b.dataset.m;renderStats()}});
@@ -1349,13 +1371,21 @@ function reportLines(){
 }
 function renderReport(){const L=reportLines();$('wbText').innerHTML=L.map((x,i)=>i?'<p>'+x+'</p>':'<p><b>'+x+'</b></p>').join('')}
 $('wbCopy').onclick=async()=>{const t=reportLines().join('\n');try{await navigator.clipboard.writeText(t);toast('Bericht kopiert',null)}catch(e){toast('Kopieren nicht möglich: Text bitte lange drücken und markieren',null)}};
-function renderBrief(){
+function renderNudges(){
+  const d=day(sday);$('slipCard').hidden=!(sday>=state.quitDate&&d.cigarettes>0);
+  $('cnWhen').textContent=today<state.quitDate?'vor deinem Rauchstopp-Tag':'gleich';
+  const c=state.counsel||{};$('counselCard').hidden=!!c.done||(c.later&&c.later>today)||today<shift(state.quitDate,-10);
+}
+$('cnDone').onclick=()=>{state.counsel={done:today};save();renderNudges();toast('Super. Begleitung macht den Unterschied.',null)};
+$('cnLater').onclick=()=>{state.counsel={later:shift(today,3)};save();renderNudges();toast('Ich erinnere dich in 3 Tagen.',null)};
+function renderBrief(){renderNudges();renderGoal();
   const f=focusSit(), rp=replaced(daysBack(14)), bl=new Array(8).fill(0);
   daysBack(7).forEach(k=>day(k).cigTimes.forEach(t=>{const dt=new Date(t);if(keyOf(dt)===k)bl[Math.floor(dt.getHours()/3)]++}));
   const bm=Math.max(...bl), anyTrig=daysBack(14).some(k=>(day(k).trig||[]).length);
   const r=[];
   r.push(['Fokus',f?sitName(f.S)+': hier zuerst Kaugummi statt Zigarette':'noch offen, die App sammelt erst Daten']);
   r.push(['Schon ersetzt',rp.length?rp.map(sitName).join(', ')+' ✓':'noch nichts, das kommt']);
+  if(state.saveGoal){const g=state.saveGoal,w=GW.find(x=>x[0]===g.w);r.push(['Spar-Ziel',(w?w[1]:'Wunsch')+': '+eur(Math.min(netSaved(),g.eur))+' von '+eur(g.eur)])}
   r.push(['Schwierigste Zeit',bm>=2?(bl.indexOf(bm)*3)+'–'+(bl.indexOf(bm)*3+3)+' Uhr ('+bm+' Zig. in 7 Tagen)':'noch zu wenige Zigaretten mit Uhrzeit']);
   $('brief').innerHTML=r.map(x=>'<div><span>'+x[0]+'</span><div>'+x[1]+'</div></div>').join('')+(anyTrig?'':'<p class="small" style="margin:4px 0 0">Wird genauer, wenn du ab und zu einen Kreis lange drückst und den Auslöser antippst.</p>');
 }
@@ -1480,6 +1510,27 @@ $('rxX').onclick=()=>{rxStop();$('rx').classList.remove('on')};
 $('rxBack').onclick=rxMenu;
 $('rxGo').onclick=()=>{if(rxRun){rxStop();$('rxTxt').textContent='angehalten'}else rxStart()};
 $('rxBody').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(b)rxShow(b.dataset.rx)});
+const IFA=[['gum','Kaugummi nehmen'],['water','Wasser trinken'],['walk','5 Minuten gehen'],['breath','Atemübung'],['place','Ort wechseln'],['ear','Ohrpunkte drücken'],['hands','Hände beschäftigen'],['call','Jemanden anrufen']];
+const ifThen=id=>{const a=(state.plans||{})[id];const x=IFA.find(q=>q[0]===a);return x?'Wenn '+TRIG.find(t=>t.id===id).n+', dann '+x[1]+'.':''};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ifp]');if(!b)return;const [id,a]=b.dataset.ifp.split('|');state.plans=Object.assign({},state.plans||{});if(state.plans[id]===a)delete state.plans[id];else state.plans[id]=a;state.plansAt=nowIso();save();renderTrig();buzz()});
+const GW=[['urlaub','Urlaub'],['essen','Essen gehen'],['wellness','Wellness'],['kleid','Kleidung'],['konzert','Konzert/Kino'],['gesch','Geschenk']],GA=[50,100,200,500];
+function netSaved(){let tn=0;for(const k in state.days){const x=state.days[k];if(!x.userEdited)continue;tn+=Math.max(0,BASE_CIG-x.cigarettes)*CIG_EUR-nrtOf(x)}return Math.max(0,tn)}
+let goalEdit=false;
+function renderGoal(){
+  const g=state.saveGoal,n=netSaved();let h='';
+  if(g&&!goalEdit){const w=GW.find(x=>x[0]===g.w),pc=Math.min(100,n/g.eur*100);
+    h='<p style="margin:0;font-size:17px"><b>'+(w?w[1]:'Mein Wunsch')+'</b> · '+eur(g.eur)+'</p><div class="goalbar"><i style="width:'+pc+'%"></i></div><p style="margin:0;font-size:15px">'+(n>=g.eur?'Geschafft! Du hast '+eur(n)+' gespart. Gönn es dir.':'Schon '+eur(n)+' gespart, noch '+eur(g.eur-n)+'.')+'</p><button class="btn" style="width:100%;margin-top:10px" id="goalEdit">Ziel ändern</button>';}
+  else{const cur=g||{w:'',eur:0};
+    h='<p class="small" style="margin:0 0 8px">Wofür sparst du? Das Geld, das du nicht verrauchst (netto nach Nikotinersatz), füllt den Balken.</p><div class="ifp">'+GW.map(x=>'<button data-gw="'+x[0]+'" class="'+(cur.w===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div><div class="ifp" style="margin-top:10px">'+GA.map(a=>'<button data-ga="'+a+'" class="'+(cur.eur===a?'on':'')+'">'+a+' €</button>').join('')+'</div>'+(g?'<button class="btn" style="width:100%;margin-top:10px" id="goalDone">Fertig</button>':'');}
+  h+='<p class="small" style="margin:8px 0 0">Belohnungen helfen nachweislich beim Rauchstopp (Cochrane 2025). Das Geld sichtbar zu machen empfehlen DKFZ und Rauchfrei Telefon.</p>';
+  $('goalBox').innerHTML=h;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-gw]'),b=e.target.closest('[data-ga]');if(!a&&!b){if(e.target.closest('#goalEdit')){goalEdit=true;renderGoal()}if(e.target.closest('#goalDone')){goalEdit=false;renderGoal()}return}
+  const g=Object.assign({w:'',eur:0},state.saveGoal||tmpGoal||{});if(a)g.w=a.dataset.gw;if(b)g.eur=+b.dataset.ga;
+  if(g.w&&g.eur){state.saveGoal=g;tmpGoal=null;save();goalEdit=!!goalEdit&&!!state.saveGoal&&goalEdit;renderGoal();renderBrief()}
+  else{tmpGoal=g;$('goalBox').querySelectorAll('[data-gw]').forEach(x=>x.classList.toggle('on',x.dataset.gw===g.w));$('goalBox').querySelectorAll('[data-ga]').forEach(x=>x.classList.toggle('on',+x.dataset.ga===g.eur))}
+  buzz()});
+let tmpGoal=null;
 /* ---------- Protokoll-Export ---------- */
 let prR=7;
 const MG={c:1.25,g:2.16,s:0.53}, MN={c:'Zigarette',g:'Kaugummi 4 mg',s:'Mundspray (1 Sprühstoß)'};
@@ -1493,12 +1544,12 @@ function protoRows(){
     const ev=[];[['c','cigTimes','cigarettes'],['g','gumTimes','gum4mg'],['s','sprayTimes','spray']].forEach(([m,tk,ck])=>{
       const ts=d[tk].filter(t=>keyOf(new Date(t))===k);ts.forEach(t=>ev.push({m,t}));
       const rest=d[ck]-ts.length;if(rest>0)ev.push({m,t:0,n:rest});});
-    tr.forEach(x=>{if(!x.t)return;let best=null,bd=9e4;ev.forEach(e=>{if(e.m===x.k&&e.t&&!e.tr){const df=Math.abs(e.t-x.t);if(df<bd){bd=df;best=e}}});if(best){best.tr=x.g;x.used=true}});
-    tr.filter(x=>!x.used).forEach(x=>{const e=ev.find(e=>e.m===x.k&&!e.tr);if(e)e.tr=x.g});
+    tr.forEach(x=>{if(!x.t)return;let best=null,bd=9e4;ev.forEach(e=>{if(e.m===x.k&&e.t&&!e.tr){const df=Math.abs(e.t-x.t);if(df<bd){bd=df;best=e}}});if(best){best.tr=x.g;best.w=x.w;x.used=true}});
+    tr.filter(x=>!x.used).forEach(x=>{const e=ev.find(e=>e.m===x.k&&!e.tr);if(e){e.tr=x.g;e.w=x.w}});
     ev.sort((a,b)=>(a.t||9e15)-(b.t||9e15)).forEach(e=>{
       const n=e.n||1, g=e.tr||[], blk=blkOf(e.t);
       rows.push({k,wd:parseKey(k).toLocaleDateString('de-AT',{weekday:'short'}).replace('.',''),zeit:e.t?new Date(e.t).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}):'',blk:blk||'',m:e.m,mittel:MN[e.m],n,mg:n*MG[e.m],
-        ausl:g.map(tName).join(', '),art:g.length?(g.some(id=>TRIG.find(t=>t.id===id).my)?'Mein Moment':'Allgemein'):'',
+        ausl:g.map(tName).join(', '),w:e.w||'',art:g.length?(g.some(id=>TRIG.find(t=>t.id===id).my)?'Mein Moment':'Allgemein'):'',
         sit:g.length?g.map(id=>tName(id)+(blk?' '+blk:'')).join(', '):'',stm:g.length?g.map(id=>sitSt[id+'|'+blk]||'').filter(Boolean).join(', '):'',plan});
     });
     if(d.nada==='y')rows.push({k,wd:parseKey(k).toLocaleDateString('de-AT',{weekday:'short'}).replace('.',''),zeit:'',blk:'Zusatz',m:'x',mittel:'NADA-Ohrakupunktur',n:1,mg:0,ausl:'',art:'',sit:'',stm:'',plan});
@@ -1510,14 +1561,14 @@ function protoRows(){
 const dmy=k=>{const [y,m,d]=k.split('-');return d+'.'+m+'.'+y};
 function protoCsv(){
   const q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const H=['Datum','Wochentag','Uhrzeit','Tageszeit','Mittel','Anzahl','Nikotin mg','Auslöser','Art','Situation','Stufe des Moments (aktuell)','Plan-Stufe am Tag'];
-  return '\ufeff'+[H].concat(protoRows().map(r=>[dmy(r.k),r.wd,r.zeit||'ohne Uhrzeit',r.blk,r.mittel,r.n,mgf(r.mg),r.ausl,r.art,r.sit,r.stm,r.plan])).map(a=>a.map(q).join(';')).join('\r\n');
+  const H=['Datum','Wochentag','Uhrzeit','Tageszeit','Mittel','Anzahl','Nikotin mg','Auslöser','Art','Situation','Stufe des Moments (aktuell)','Plan-Stufe am Tag','Wichtigkeit 1-5'];
+  return '\ufeff'+[H].concat(protoRows().map(r=>[dmy(r.k),r.wd,r.zeit||'ohne Uhrzeit',r.blk,r.mittel,r.n,mgf(r.mg),r.ausl,r.art,r.sit,r.stm,r.plan,r.w||''])).map(a=>a.map(q).join(';')).join('\r\n');
 }
 function protoText(){
   const R=protoRows(),L=['Protokoll Rauchstopp · '+(prR?'letzte '+prR+' Tage':'alle Tage')+' · erstellt '+fmtDay(today,true),''];
   L.push(...reportLines(),'');
   let cur='';R.forEach(r=>{if(r.k!==cur){cur=r.k;const d=day(r.k);L.push('','== '+fmtDay(r.k,true)+' · '+r.plan+' · gesamt '+mgf(mgOf(d))+' mg ==')}
-    L.push((r.zeit||'--:--')+'  '+(r.n>1?r.n+'× ':'')+r.mittel+' ('+mgf(r.mg)+' mg)'+(r.sit?' · '+r.sit+(r.stm?' ['+r.stm+']':''):'')+(r.zeit||r.m==='x'||r.m==='p'?'':' · ohne Uhrzeit erfasst'))});
+    L.push((r.zeit||'--:--')+'  '+(r.n>1?r.n+'× ':'')+r.mittel+' ('+mgf(r.mg)+' mg)'+(r.sit?' · '+r.sit+(r.stm?' ['+r.stm+']':''):'')+(r.w?' · Wichtigkeit '+r.w:'')+(r.zeit||r.m==='x'||r.m==='p'?'':' · ohne Uhrzeit erfasst'))});
   if(!R.length)L.push('Keine Einträge in diesem Zeitraum.');
   L.push('','Hinweis: persönliches Protokoll, keine ärztliche Auswertung.');
   return L.join('\n');
